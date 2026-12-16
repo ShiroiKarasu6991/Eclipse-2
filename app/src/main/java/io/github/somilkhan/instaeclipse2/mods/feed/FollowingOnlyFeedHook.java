@@ -38,6 +38,56 @@ public class FollowingOnlyFeedHook {
     private static final String CACHE_BUILD = "FollowingFeed_build";
     private static final String CACHE_ADDERS = "FollowingFeed_adders";
 
+    /**
+     * A cached "feed builder not found" is trusted for this long, then discovery re-runs.
+     * Mirrors the 24h negative TTL in {@code DexKitCache}: one transient miss (unreadable dex,
+     * DexKit hiccup) must not disable the feature for the whole life of the cache.
+     */
+    static final long MISSING_TTL_MS = 24L * 60 * 60 * 1000;
+    private static final String MISSING_PREFIX = "missing@";
+
+    /** Timestamped miss marker written when the feed request builder cannot be found. */
+    static String missingMarker(long nowMillis) {
+        return MISSING_PREFIX + nowMillis;
+    }
+
+    /** True for both the current stamped marker and the legacy unstamped "missing". */
+    static boolean isMissingMarker(String value) {
+        return value != null && (value.equals("missing") || value.startsWith(MISSING_PREFIX));
+    }
+
+    /**
+     * Whether a cached miss may still skip discovery. Only a stamped marker inside the TTL
+     * counts: the legacy unstamped "missing" written by older builds is treated as expired,
+     * so a device already poisoned by one transient miss retries discovery once (and then
+     * gets a stamped, expiring marker) instead of staying dead until the cache is wiped.
+     */
+    static boolean missingStillFresh(String value, long nowMillis) {
+        if (value == null || !value.startsWith(MISSING_PREFIX)) return false;
+        try {
+            long stampedAt = Long.parseLong(value.substring(MISSING_PREFIX.length()));
+            return stampedAt > 0 && nowMillis - stampedAt <= MISSING_TTL_MS;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean RUNTIME_HIT_LOGGED =
+            new java.util.concurrent.atomic.AtomicBoolean();
+
+    /**
+     * A feed request actually carried {@code pagination_source=following}: record the runtime
+     * signal (install-only "Hooked" overstated health when nothing was ever forced), and log
+     * the first hit of the process on a normal line — the old probe lines were verbose-gated
+     * and invisible in device logs, which is how "suggested posts still shown" stayed opaque.
+     */
+    static void noteRuntimeHit(String mode) {
+        FeatureStatusTracker.setRuntimeObserved("FollowingOnlyFeed");
+        if (RUNTIME_HIT_LOGGED.compareAndSet(false, true)) {
+            ModuleLog.line(TAG + "✅ pagination_source " + mode + " (following-only feed active)");
+        }
+    }
+
     /** Per-call state; non-null only while the feed request builder is running. */
     private static final class CallState {
         boolean paramSeen;
@@ -64,9 +114,13 @@ public class FollowingOnlyFeedHook {
         Method build = null;
         List<Method> adders = null;
         if (DexKitCache.isCacheValid()) {
-            if ("missing".equals(DexKitCache.loadString(CACHE_BUILD))) {
-                ModuleLog.line(TAG + "not available on this version (cached)");
-                return;
+            String cachedBuild = DexKitCache.loadString(CACHE_BUILD);
+            if (isMissingMarker(cachedBuild)) {
+                if (missingStillFresh(cachedBuild, System.currentTimeMillis())) {
+                    ModuleLog.line(TAG + "not available on this version (cached)");
+                    return;
+                }
+                ModuleLog.line(TAG + "cached miss expired; retrying feed request builder discovery");
             }
             build = DexKitCache.loadMethod(CACHE_BUILD, classLoader);
             adders = DexKitCache.loadMethods(CACHE_ADDERS, classLoader);
@@ -75,7 +129,7 @@ public class FollowingOnlyFeedHook {
         if (build == null || adders == null || adders.isEmpty()) {
             build = findBuildMethod(bridge, classLoader);
             if (build == null) {
-                DexKitCache.saveString(CACHE_BUILD, "missing");
+                DexKitCache.saveString(CACHE_BUILD, missingMarker(System.currentTimeMillis()));
                 ModuleLog.line(TAG + "❌ feed request builder not found");
                 return;
             }
@@ -86,6 +140,9 @@ public class FollowingOnlyFeedHook {
             }
             DexKitCache.saveMethod(CACHE_BUILD, build);
             DexKitCache.saveMethods(CACHE_ADDERS, adders);
+            // Drop any stale miss marker: an expired "missing@…" must not shadow the hit
+            // just cached (the read path checks the string marker before the method cache).
+            DexKitCache.saveString(CACHE_BUILD, "");
         }
         final int builderArg = builderIndex(build);
         if (builderArg < 0) {
@@ -111,7 +168,7 @@ public class FollowingOnlyFeedHook {
                 try {
                     st.paramAdder.setAccessible(true);
                     st.paramAdder.invoke(st.builder, KEY, VALUE);
-                    ModuleLog.probe("(Eclipse2|FollowingFeed) pagination_source appended");
+                    noteRuntimeHit("appended");
                 } catch (Throwable t) {
                     ModuleLog.line(TAG + "append failed: " + t);
                 }
@@ -127,7 +184,7 @@ public class FollowingOnlyFeedHook {
                 if (KEY.equals(key)) {
                     st.paramSeen = true;
                     param.args[1] = VALUE;
-                    ModuleLog.probe("(Eclipse2|FollowingFeed) pagination_source forced");
+                    noteRuntimeHit("forced");
                 } else if (st.paramAdder == null && isParamKey(key)) {
                     // Headers are "X-IG-…"-style; body/query params are lower_snake_case.
                     st.paramAdder = (Method) param.method;
