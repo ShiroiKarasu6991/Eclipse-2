@@ -82,7 +82,11 @@ public class FollowingOnlyFeedHook {
      * and invisible in device logs, which is how "suggested posts still shown" stayed opaque.
      */
     static void noteRuntimeHit(String mode) {
-        FeatureStatusTracker.setRuntimeObserved("FollowingOnlyFeed");
+        try {
+            FeatureStatusTracker.setRuntimeObserved("FollowingOnlyFeed");
+        } catch (Throwable ignored) {
+            // health bookkeeping must never swallow the runtime line
+        }
         if (RUNTIME_HIT_LOGGED.compareAndSet(false, true)) {
             ModuleLog.line(TAG + "✅ pagination_source " + mode + " (following-only feed active)");
         }
@@ -93,11 +97,20 @@ public class FollowingOnlyFeedHook {
         boolean paramSeen;
         Method paramAdder;
         Object builder;
+        /** How many (String, String) calls landed on the request object during this build. */
+        int adderCalls;
         /** Outer builder call when build() nests; restored when this call finishes. */
         CallState prev;
     }
 
     private static final ThreadLocal<CallState> STATE = new ThreadLocal<>();
+
+    private static final java.util.concurrent.atomic.AtomicBoolean FLAG_OFF_LOGGED =
+            new java.util.concurrent.atomic.AtomicBoolean();
+    private static final java.util.concurrent.atomic.AtomicBoolean NO_PARAM_LOGGED =
+            new java.util.concurrent.atomic.AtomicBoolean();
+    private static final java.util.concurrent.atomic.AtomicBoolean BUILDER_ENTERED =
+            new java.util.concurrent.atomic.AtomicBoolean();
 
     private static boolean isParamKey(String key) {
         if (key.isEmpty()) return false;
@@ -153,7 +166,19 @@ public class FollowingOnlyFeedHook {
         XposedBridge.hookMethod(build, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                if (!FeatureFlags.followingOnlyFeed) return;
+                if (BUILDER_ENTERED.compareAndSet(false, true)) {
+                    ModuleLog.line(TAG + "feed request builder entered (followingOnlyFeed="
+                            + FeatureFlags.followingOnlyFeed + ")");
+                }
+                if (!FeatureFlags.followingOnlyFeed) {
+                    // The static flag is loaded once at process start; a switch toggled while
+                    // Instagram runs stays invisible here. One normal-level line tells the
+                    // difference between "hook never fired" and "flag never reached IG".
+                    if (FLAG_OFF_LOGGED.compareAndSet(false, true)) {
+                        ModuleLog.line(TAG + "feed builder entered but followingOnlyFeed is OFF in this process");
+                    }
+                    return;
+                }
                 CallState st = new CallState();
                 st.prev = STATE.get();
                 st.builder = param.args[builderArg];
@@ -164,7 +189,15 @@ public class FollowingOnlyFeedHook {
             protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 CallState st = STATE.get();
                 if (st != null && st.prev != null) STATE.set(st.prev); else STATE.remove();
-                if (st == null || st.paramSeen || st.paramAdder == null || st.builder == null) return;
+                if (st == null || st.paramSeen) return;
+                if (st.paramAdder == null || st.builder == null) {
+                    if (NO_PARAM_LOGGED.compareAndSet(false, true)) {
+                        ModuleLog.line(TAG + "feed request finished without " + KEY + ": adderCalls="
+                                + st.adderCalls + " paramAdder="
+                                + (st.paramAdder == null ? "none" : st.paramAdder.getName()));
+                    }
+                    return;
+                }
                 try {
                     st.paramAdder.setAccessible(true);
                     st.paramAdder.invoke(st.builder, KEY, VALUE);
@@ -180,6 +213,7 @@ public class FollowingOnlyFeedHook {
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 CallState st = STATE.get();
                 if (st == null || param.thisObject != st.builder || !(param.args[0] instanceof String)) return;
+                st.adderCalls++;
                 String key = (String) param.args[0];
                 if (KEY.equals(key)) {
                     st.paramSeen = true;
