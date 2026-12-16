@@ -3,6 +3,7 @@ package io.github.somilkhan.instaeclipse2.utils.core;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 
@@ -12,6 +13,10 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.luckypray.dexkit.query.FindClass;
+import org.luckypray.dexkit.query.FindMethod;
+import org.luckypray.dexkit.query.matchers.ClassMatcher;
+import org.luckypray.dexkit.query.matchers.MethodMatcher;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
@@ -53,5 +58,13 @@ public class DexKitQueryCacheMemoryTest {
         assertNull(DexKitQueryCache.recall("q_fm_never-resolved"));
         DexKitQueryCache.remember(null, "x");
         assertNull(DexKitQueryCache.recall(null));
+    }
+
+    /** GitHub #85: a failed bridge must degrade to empty results, never an NPE per hook. */
+    @Test public void missingBridgeDegradesToEmptyResults() {
+        assertTrue(DexKitQueryCache.findMethod(null,
+                FindMethod.create().matcher(MethodMatcher.create())).isEmpty());
+        assertTrue(DexKitQueryCache.findClass(null,
+                FindClass.create().matcher(ClassMatcher.create())).isEmpty());
     }
 }

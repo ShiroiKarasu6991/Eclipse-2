@@ -9,6 +9,8 @@ import org.luckypray.dexkit.result.ClassDataList;
 import org.luckypray.dexkit.result.MethodData;
 import org.luckypray.dexkit.result.MethodDataList;
 
+import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.security.MessageDigest;
@@ -70,9 +72,29 @@ public final class DexKitQueryCache {
         return key == null ? null : MEMORY.get(key);
     }
 
+    /** Query ids already reported while DexKit was unavailable, so each one warns once. */
+    private static final java.util.Set<String> UNAVAILABLE_REPORTED =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * One warning per distinct query while the bridge is missing. Without this every hook
+     * would throw the same NullPointerException and report it in the health dialog; with it
+     * the sweep degrades quietly and the log keeps a single line per query.
+     */
+    private static void reportUnavailable(String kind, String key) {
+        String id = key == null ? kind : key;
+        if (UNAVAILABLE_REPORTED.add(id)) {
+            ModuleLog.line("(Eclipse 2 | DexKit): ⚠️ DexKit unavailable — skipping query " + id);
+        }
+    }
+
     /** {@code bridge.findMethod(query)}, answered from the cache when this query ran before. */
     public static MethodDataList findMethod(DexKitBridge bridge, FindMethod query) {
         String key = key("fm", query);
+        if (bridge == null) {
+            reportUnavailable("findMethod", key);
+            return new MethodDataList();
+        }
         String cached = load(key);
         if (cached != null) {
             if (cached.isEmpty()) {
@@ -90,6 +112,10 @@ public final class DexKitQueryCache {
     /** {@code bridge.findClass(query)}, answered from the cache when this query ran before. */
     public static ClassDataList findClass(DexKitBridge bridge, FindClass query) {
         String key = key("fc", query);
+        if (bridge == null) {
+            reportUnavailable("findClass", key);
+            return new ClassDataList();
+        }
         String cached = load(key);
         if (cached != null) {
             if (cached.isEmpty()) {
@@ -106,7 +132,11 @@ public final class DexKitQueryCache {
 
     /** {@code method.getCallers()}: a cross-reference scan of the whole APK on a miss. */
     public static MethodDataList callers(DexKitBridge bridge, MethodData method) {
-        String key = "q_cl_" + method.getDescriptor();
+        String key = method == null ? null : "q_cl_" + method.getDescriptor();
+        if (bridge == null || method == null) {
+            reportUnavailable("callers", key);
+            return new MethodDataList();
+        }
         String cached = load(key);
         if (cached != null) {
             if (cached.isEmpty()) {
@@ -193,6 +223,7 @@ public final class DexKitQueryCache {
 
     /** Null when a stored descriptor no longer resolves (treated as a miss). */
     private static MethodDataList methods(DexKitBridge bridge, String cached) {
+        if (bridge == null) return null;
         MethodDataList list = new MethodDataList();
         if (cached.isEmpty()) return list;
         try {
@@ -208,6 +239,7 @@ public final class DexKitQueryCache {
     }
 
     private static ClassDataList classes(DexKitBridge bridge, String cached) {
+        if (bridge == null) return null;
         ClassDataList list = new ClassDataList();
         if (cached.isEmpty()) return list;
         try {

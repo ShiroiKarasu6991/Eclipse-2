@@ -21,7 +21,7 @@ import org.junit.Test;
  * UIHookManager is guarded the same way.
  */
 public class ModuleInstallIsolationTest {
-    private static final Pattern GATED = Pattern.compile("^if \\(!skip\\(\"[^\"]+\"\\)\\)\\s*.+;\\s*(//.*)?$");
+    private static final Pattern GATED = Pattern.compile("^if \\(!(?:skip|skipDexKit)\\(\"[^\"]+\"\\)\\)\\s*.+;\\s*(//.*)?$");
     private static final Pattern ISOLATED = Pattern.compile("^isolatedInstall\\(\"[^\"]+\",\\s*\\(\\)\\s*->\\s*.+\\);\\s*(//.*)?$");
 
     private static List<String> moduleLines() throws Exception {
@@ -54,7 +54,7 @@ public class ModuleInstallIsolationTest {
         List<String> lines = moduleLines();
         for (int i = 0; i < lines.size(); i++) {
             String l = lines.get(i).trim();
-            boolean looksLikeInstall = l.contains("if (!skip(\"") || l.startsWith("isolatedInstall(\"");
+            boolean looksLikeInstall = l.contains("if (!skip(\"") || l.contains("if (!skipDexKit(\"") || l.startsWith("isolatedInstall(\"");
             if (looksLikeInstall && !GATED.matcher(l).matches() && !ISOLATED.matcher(l).matches()) {
                 bad.add("Module.java:" + (i + 1) + ": " + l);
             }
