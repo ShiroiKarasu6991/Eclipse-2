@@ -482,6 +482,39 @@ public class HideSuggestedFeedItemsHook {
         }
     }
 
+    /**
+     * First valid {@code has_liked} getter among {@code candidates}: a non-bridge,
+     * non-synthetic {@code ()Boolean} method declared on {@code owner} (or a subclass).
+     * A variant returning several candidates used to fail outright ({@code size() != 1}
+     * was treated as "not found"), which killed only the Hide-liked sub-rule while the
+     * parser hook installed fine. Now more than one candidate is fine — the first valid
+     * one wins; failure is reserved for zero valid candidates. Pure, unit-tested.
+     */
+    static Method pickHasLikedGetter(List<Method> candidates, Class<?> owner) {
+        if (candidates == null) return null;
+        for (Method m : candidates) {
+            if (m == null || m.isBridge() || m.isSynthetic()) continue;
+            if (m.getReturnType() != Boolean.class) continue;
+            if (m.getParameterCount() != 0) continue;
+            if (owner != null && !owner.isAssignableFrom(m.getDeclaringClass())) continue;
+            return m;
+        }
+        return null;
+    }
+
+    /** Whether the IgModels hashed accessor can read {@code has_liked} on the media class. */
+    private static boolean resolveHashedMedia(ClassLoader classLoader) {
+        try {
+            Class<?> media = IgModels.mediaClass(classLoader);
+            if (media != null && IgModels.accessor(media) != null) {
+                hashedMediaClass = media;
+                return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
     private static void resolveHasLikedGetter(DexKitBridge bridge, ClassLoader classLoader) {
         IgModels.ensure(bridge, classLoader);
         try {
@@ -489,8 +522,15 @@ public class HideSuggestedFeedItemsHook {
                 Method cached = DexKitCache.loadMethod(CACHE_KEY_HAS_LIKED, classLoader);
                 if (cached != null) { hasLikedGetter = cached; return; }
             }
-            for (String owner : new String[]{IgModels.mediaClassName(),
-                    "com.instagram.feed.media.LiveTreeMediaDict"}) {
+            // IgModels hashed accessor first where the code path supports it (IG 458+ has no
+            // typed getter at all): resolve it up front so the Hide-liked rule still works
+            // when the typed query below finds nothing usable. A valid typed getter found
+            // afterwards still wins in isLiked(); this only guarantees the fallback exists.
+            boolean hashedReady = resolveHashedMedia(classLoader);
+
+            String[] owners = {IgModels.mediaClassName(),
+                    "com.instagram.feed.media.LiveTreeMediaDict"};
+            for (String owner : owners) {
                 List<MethodData> found;
                 try {
                     found = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
@@ -499,24 +539,40 @@ public class HideSuggestedFeedItemsHook {
                             .returnType("java.lang.Boolean")
                             .paramCount(0)));
                 } catch (Throwable t) { continue; }
-                if (found.size() != 1) continue;
-                Method m = found.get(0).getMethodInstance(classLoader);
-                m.setAccessible(true);
-                hasLikedGetter = m;
-                DexKitCache.saveMethod(CACHE_KEY_HAS_LIKED, m);
-                ModuleLog.line("(Eclipse 2 | HideLiked): ✅ has_liked getter " + owner + "." + m.getName());
+                if (found == null || found.isEmpty()) continue;
+                Class<?> ownerClass = null;
+                try {
+                    ownerClass = Class.forName(owner, false, classLoader);
+                } catch (Throwable ignored) {
+                }
+                List<Method> resolved = new ArrayList<>(found.size());
+                for (MethodData md : found) {
+                    try {
+                        Method m = md.getMethodInstance(classLoader);
+                        if (m != null) resolved.add(m);
+                    } catch (Throwable ignored) {
+                    }
+                }
+                Method picked = pickHasLikedGetter(resolved, ownerClass);
+                if (picked == null) {
+                    ModuleLog.line("(Eclipse 2 | HideLiked): ⚠️ has_liked: " + found.size()
+                            + " candidate(s) on " + owner + ", none valid (()Boolean on owner)");
+                    continue;
+                }
+                picked.setAccessible(true);
+                hasLikedGetter = picked;
+                DexKitCache.saveMethod(CACHE_KEY_HAS_LIKED, picked);
+                ModuleLog.line("(Eclipse 2 | HideLiked): ✅ has_liked getter " + owner + "." + picked.getName()
+                        + (found.size() > 1 ? " (picked first valid of " + found.size() + " candidates)" : ""));
                 return;
             }
-            try {
-                Class<?> media = IgModels.mediaClass(classLoader);
-                if (media != null && IgModels.accessor(media) != null) {
-                    hashedMediaClass = media;
-                    ModuleLog.line("(Eclipse 2 | HideLiked): ✅ has_liked via " + IgModels.accessor(media).getName() + "(hash)");
-                    return;
-                }
-            } catch (Throwable ignored) {
+            if (hashedReady) {
+                ModuleLog.line("(Eclipse 2 | HideLiked): ✅ has_liked via "
+                        + IgModels.accessor(hashedMediaClass).getName() + "(hash)");
+                return;
             }
-            ModuleLog.line("(Eclipse 2 | HideLiked): ❌ has_liked getter not found");
+            ModuleLog.line("(Eclipse 2 | HideLiked): ❌ has_liked getter not found (typed query on "
+                    + String.join(", ", owners) + " found no valid ()Boolean; IgModels hashed accessor unavailable)");
         } catch (Throwable t) {
             ModuleLog.line("(Eclipse 2 | HideLiked): ❌ " + t.getMessage());
         }
