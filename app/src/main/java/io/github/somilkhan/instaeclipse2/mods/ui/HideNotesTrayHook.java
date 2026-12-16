@@ -93,16 +93,50 @@ public class HideNotesTrayHook {
 
     static final String TRAY_TAG = "DirectInboxNotesTray";
 
+    /**
+     * The {@code kotlin.Unit.INSTANCE} singleton to return from a skipped tray lambda, or
+     * null when it cannot be loaded. Resolved from the matched method's own return type
+     * when that type is {@code kotlin.Unit} (its class loader is the host's, which is
+     * where the old code failed), otherwise from the host class loader. Never throws:
+     * a missing Unit must skip the tagged tray, not abort the whole install — fetching
+     * it before the DexKit query meant a {@code ClassNotFoundException} stopped the
+     * query from ever running on variants without kotlin.Unit on that loader.
+     */
+    static Object unitInstanceFor(Class<?> returnType) {
+        try {
+            Class<?> unitClass = returnType != null && "kotlin.Unit".equals(returnType.getName())
+                    ? returnType
+                    : Class.forName("kotlin.Unit", false,
+                            io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader);
+            java.lang.reflect.Field instance = unitClass.getField("INSTANCE");
+            instance.setAccessible(true);
+            return instance.get(null);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     private static boolean installTaggedTray(DexKitBridge bridge) {
         try {
             ClassLoader cl = io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader;
-            Object unit = Class.forName("kotlin.Unit", false, cl).getField("INSTANCE").get(null);
-            int n = 0;
+            java.util.List<java.lang.reflect.Method> candidates = new java.util.ArrayList<>();
             for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingEqStrings(java.util.List.of(TRAY_TAG)).name("invoke")
                     .returnType("java.lang.Object")))) {
                 java.lang.reflect.Method m = md.getMethodInstance(cl);
                 if (m.getParameterCount() < 2) continue; // composable lambdas get (…, Composer, Int)
+                candidates.add(m);
+            }
+            if (candidates.isEmpty()) return false;
+            // Only now that a match exists: fetch Unit lazily. If it is unavailable on
+            // this variant, skip the tagged tray and let the caller's fallback proceed.
+            Object unit = unitInstanceFor(candidates.get(0).getReturnType());
+            if (unit == null) {
+                ModuleLog.line(TAG + "⚠️ tagged tray: kotlin.Unit unavailable, skipping tagged tray");
+                return false;
+            }
+            int n = 0;
+            for (java.lang.reflect.Method m : candidates) {
                 XposedBridge.hookMethod(m, new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
@@ -110,7 +144,7 @@ public class HideNotesTrayHook {
                     }
                 });
                 n++;
-                ModuleLog.line(TAG + "✅ tagged tray " + md.getClassName() + "." + md.getName());
+                ModuleLog.line(TAG + "✅ tagged tray " + m.getDeclaringClass().getName() + "." + m.getName());
             }
             if (n > 0) FeatureStatusTracker.setHooked("HideNotesTray");
             return n > 0;

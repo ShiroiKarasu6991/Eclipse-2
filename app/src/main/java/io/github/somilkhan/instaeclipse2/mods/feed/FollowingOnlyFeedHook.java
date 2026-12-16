@@ -38,16 +38,79 @@ public class FollowingOnlyFeedHook {
     private static final String CACHE_BUILD = "FollowingFeed_build";
     private static final String CACHE_ADDERS = "FollowingFeed_adders";
 
+    /**
+     * A cached "feed builder not found" is trusted for this long, then discovery re-runs.
+     * Mirrors the 24h negative TTL in {@code DexKitCache}: one transient miss (unreadable dex,
+     * DexKit hiccup) must not disable the feature for the whole life of the cache.
+     */
+    static final long MISSING_TTL_MS = 24L * 60 * 60 * 1000;
+    private static final String MISSING_PREFIX = "missing@";
+
+    /** Timestamped miss marker written when the feed request builder cannot be found. */
+    static String missingMarker(long nowMillis) {
+        return MISSING_PREFIX + nowMillis;
+    }
+
+    /** True for both the current stamped marker and the legacy unstamped "missing". */
+    static boolean isMissingMarker(String value) {
+        return value != null && (value.equals("missing") || value.startsWith(MISSING_PREFIX));
+    }
+
+    /**
+     * Whether a cached miss may still skip discovery. Only a stamped marker inside the TTL
+     * counts: the legacy unstamped "missing" written by older builds is treated as expired,
+     * so a device already poisoned by one transient miss retries discovery once (and then
+     * gets a stamped, expiring marker) instead of staying dead until the cache is wiped.
+     */
+    static boolean missingStillFresh(String value, long nowMillis) {
+        if (value == null || !value.startsWith(MISSING_PREFIX)) return false;
+        try {
+            long stampedAt = Long.parseLong(value.substring(MISSING_PREFIX.length()));
+            return stampedAt > 0 && nowMillis - stampedAt <= MISSING_TTL_MS;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean RUNTIME_HIT_LOGGED =
+            new java.util.concurrent.atomic.AtomicBoolean();
+
+    /**
+     * A feed request actually carried {@code pagination_source=following}: record the runtime
+     * signal (install-only "Hooked" overstated health when nothing was ever forced), and log
+     * the first hit of the process on a normal line — the old probe lines were verbose-gated
+     * and invisible in device logs, which is how "suggested posts still shown" stayed opaque.
+     */
+    static void noteRuntimeHit(String mode) {
+        try {
+            FeatureStatusTracker.setRuntimeObserved("FollowingOnlyFeed");
+        } catch (Throwable ignored) {
+            // health bookkeeping must never swallow the runtime line
+        }
+        if (RUNTIME_HIT_LOGGED.compareAndSet(false, true)) {
+            ModuleLog.line(TAG + "✅ pagination_source " + mode + " (following-only feed active)");
+        }
+    }
+
     /** Per-call state; non-null only while the feed request builder is running. */
     private static final class CallState {
         boolean paramSeen;
         Method paramAdder;
         Object builder;
+        /** How many (String, String) calls landed on the request object during this build. */
+        int adderCalls;
         /** Outer builder call when build() nests; restored when this call finishes. */
         CallState prev;
     }
 
     private static final ThreadLocal<CallState> STATE = new ThreadLocal<>();
+
+    private static final java.util.concurrent.atomic.AtomicBoolean FLAG_OFF_LOGGED =
+            new java.util.concurrent.atomic.AtomicBoolean();
+    private static final java.util.concurrent.atomic.AtomicBoolean NO_PARAM_LOGGED =
+            new java.util.concurrent.atomic.AtomicBoolean();
+    private static final java.util.concurrent.atomic.AtomicBoolean BUILDER_ENTERED =
+            new java.util.concurrent.atomic.AtomicBoolean();
 
     private static boolean isParamKey(String key) {
         if (key.isEmpty()) return false;
@@ -64,9 +127,13 @@ public class FollowingOnlyFeedHook {
         Method build = null;
         List<Method> adders = null;
         if (DexKitCache.isCacheValid()) {
-            if ("missing".equals(DexKitCache.loadString(CACHE_BUILD))) {
-                ModuleLog.line(TAG + "not available on this version (cached)");
-                return;
+            String cachedBuild = DexKitCache.loadString(CACHE_BUILD);
+            if (isMissingMarker(cachedBuild)) {
+                if (missingStillFresh(cachedBuild, System.currentTimeMillis())) {
+                    ModuleLog.line(TAG + "not available on this version (cached)");
+                    return;
+                }
+                ModuleLog.line(TAG + "cached miss expired; retrying feed request builder discovery");
             }
             build = DexKitCache.loadMethod(CACHE_BUILD, classLoader);
             adders = DexKitCache.loadMethods(CACHE_ADDERS, classLoader);
@@ -75,7 +142,7 @@ public class FollowingOnlyFeedHook {
         if (build == null || adders == null || adders.isEmpty()) {
             build = findBuildMethod(bridge, classLoader);
             if (build == null) {
-                DexKitCache.saveString(CACHE_BUILD, "missing");
+                DexKitCache.saveString(CACHE_BUILD, missingMarker(System.currentTimeMillis()));
                 ModuleLog.line(TAG + "❌ feed request builder not found");
                 return;
             }
@@ -86,6 +153,9 @@ public class FollowingOnlyFeedHook {
             }
             DexKitCache.saveMethod(CACHE_BUILD, build);
             DexKitCache.saveMethods(CACHE_ADDERS, adders);
+            // Drop any stale miss marker: an expired "missing@…" must not shadow the hit
+            // just cached (the read path checks the string marker before the method cache).
+            DexKitCache.saveString(CACHE_BUILD, "");
         }
         final int builderArg = builderIndex(build);
         if (builderArg < 0) {
@@ -96,7 +166,19 @@ public class FollowingOnlyFeedHook {
         XposedBridge.hookMethod(build, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                if (!FeatureFlags.followingOnlyFeed) return;
+                if (BUILDER_ENTERED.compareAndSet(false, true)) {
+                    ModuleLog.line(TAG + "feed request builder entered (followingOnlyFeed="
+                            + FeatureFlags.followingOnlyFeed + ")");
+                }
+                if (!FeatureFlags.followingOnlyFeed) {
+                    // The static flag is loaded once at process start; a switch toggled while
+                    // Instagram runs stays invisible here. One normal-level line tells the
+                    // difference between "hook never fired" and "flag never reached IG".
+                    if (FLAG_OFF_LOGGED.compareAndSet(false, true)) {
+                        ModuleLog.line(TAG + "feed builder entered but followingOnlyFeed is OFF in this process");
+                    }
+                    return;
+                }
                 CallState st = new CallState();
                 st.prev = STATE.get();
                 st.builder = param.args[builderArg];
@@ -107,11 +189,19 @@ public class FollowingOnlyFeedHook {
             protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 CallState st = STATE.get();
                 if (st != null && st.prev != null) STATE.set(st.prev); else STATE.remove();
-                if (st == null || st.paramSeen || st.paramAdder == null || st.builder == null) return;
+                if (st == null || st.paramSeen) return;
+                if (st.paramAdder == null || st.builder == null) {
+                    if (NO_PARAM_LOGGED.compareAndSet(false, true)) {
+                        ModuleLog.line(TAG + "feed request finished without " + KEY + ": adderCalls="
+                                + st.adderCalls + " paramAdder="
+                                + (st.paramAdder == null ? "none" : st.paramAdder.getName()));
+                    }
+                    return;
+                }
                 try {
                     st.paramAdder.setAccessible(true);
                     st.paramAdder.invoke(st.builder, KEY, VALUE);
-                    ModuleLog.probe("(Eclipse2|FollowingFeed) pagination_source appended");
+                    noteRuntimeHit("appended");
                 } catch (Throwable t) {
                     ModuleLog.line(TAG + "append failed: " + t);
                 }
@@ -123,11 +213,12 @@ public class FollowingOnlyFeedHook {
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 CallState st = STATE.get();
                 if (st == null || param.thisObject != st.builder || !(param.args[0] instanceof String)) return;
+                st.adderCalls++;
                 String key = (String) param.args[0];
                 if (KEY.equals(key)) {
                     st.paramSeen = true;
                     param.args[1] = VALUE;
-                    ModuleLog.probe("(Eclipse2|FollowingFeed) pagination_source forced");
+                    noteRuntimeHit("forced");
                 } else if (st.paramAdder == null && isParamKey(key)) {
                     // Headers are "X-IG-…"-style; body/query params are lower_snake_case.
                     st.paramAdder = (Method) param.method;
