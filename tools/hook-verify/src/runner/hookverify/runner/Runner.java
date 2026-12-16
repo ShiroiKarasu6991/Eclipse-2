@@ -25,7 +25,8 @@ import java.util.regex.Pattern;
 
 /**
  * Runs inside the module's class loader. Reads the install sequence straight out of
- * Xposed/Module.java (every {@code if (!skip("Key")) ...;} statement), then executes each call
+ * Xposed/Module.java (every {@code if (!skip("Key")) ...;} or
+ * {@code if (!skipDexKit("Key")) ...;} statement), then executes each call
  * against the real DexKit bridge and the synthesised Instagram class loader.
  */
 public final class Runner {
@@ -34,11 +35,11 @@ public final class Runner {
         StepSpec(String key, String expr, int line) { this.key = key; this.expr = expr; this.line = line; }
     }
 
-    private static final Pattern SKIP = Pattern.compile("if \\(!skip\\(\"([^\"]+)\"\\)\\)\\s*(.+?);\\s*(//.*)?$");
+    private static final Pattern SKIP = Pattern.compile("if \\(!(?:skip|skipDexKit)\\(\"([^\"]+)\"\\)\\)\\s*(.+?);\\s*(//.*)?$");
     /** {@code pikoInstall("Key", () -> <call>);} — one-try-per-hook form used for the Piko ports. */
     private static final Pattern PIKO = Pattern.compile("(?:pikoInstall|isolatedInstall)\\(\"([^\"]+)\",\\s*\\(\\)\\s*->\\s*(.+?)\\);\\s*(//.*)?$");
     /** Any line that gates an install on a skip key; used to catch install forms the parser misses. */
-    private static final Pattern INSTALL_LINE = Pattern.compile("(if \\(!skip\\(\"|^(?:pikoInstall|isolatedInstall)\\(\")");
+    private static final Pattern INSTALL_LINE = Pattern.compile("(if \\(!(?:skip|skipDexKit)\\(\"|^(?:pikoInstall|isolatedInstall)\\(\")");
     private static final Pattern NEW_CALL = Pattern.compile("^new ([\\w.]+)\\(([^)]*)\\)\\.(\\w+)\\(([^)]*)\\)$");
     private static final Pattern CALL = Pattern.compile("^([\\w.]+)\\.(\\w+)\\((.*)\\)$");
 

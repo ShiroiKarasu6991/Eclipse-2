@@ -51,11 +51,34 @@ public class DevOptionsUnlockHook {
         loggedUnlock.set(false);
     }
 
+    /**
+     * Applies a Developer mode toggle made in the Instagram menu after startup. The gate hook
+     * already checks the flag at call time, but {@link EmployeeConfigOverride} used to be
+     * installed only during the startup sweep, so switching Dev mode on mid-session left the
+     * employee MobileConfig reads unanswered until a restart.
+     */
+    public static void onDevModeChanged(boolean enabled) {
+        resetRuntimeLogForFlagChange();
+        if (!enabled) return;
+        DexKitBridge bridge = Module.dexKitBridge;
+        if (bridge == null) {
+            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): DexKit unavailable; Developer options apply after the next start.");
+            FeatureStatusTracker.setBroken("DevOptions", "DexKit unavailable on this device.");
+            return;
+        }
+        // The toggle runs on Instagram's UI thread; DexKit lookups must not scan there.
+        Thread t = new Thread(() -> EmployeeConfigOverride.install(bridge), "Eclipse2-DevConfig");
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        t.start();
+    }
+
     public void handleDevOptions(DexKitBridge bridge) {
         // R8 inlines the employee flag read into other gates (e.g. the settings_devoptions deep
         // link gate X.02ua.A00 on 457), so also answer it at the MobileConfig getter. Only while
         // Developer options are on at startup: this hook sits on a hot path.
-        if (FeatureFlags.isDevEnabled) EmployeeConfigOverride.install(bridge);
+        if (bridge != null && FeatureFlags.isDevEnabled) EmployeeConfigOverride.install(bridge);
+        // A warm cache still resolves the gate without the native bridge: it stores
+        // descriptors, and hooking them is plain reflection.
         if (DexKitCache.isCacheValid()) {
             Method cachedMethod = DexKitCache.loadMethod("DevOptionsMethod", Module.hostClassLoader);
             if (cachedMethod != null && hookExactMethod(cachedMethod)) {
@@ -66,6 +89,13 @@ public class DevOptionsUnlockHook {
                 hookBooleanMethodsViaReflection(cachedClass);
                 return;
             }
+        }
+        if (bridge == null) {
+            if (FeatureFlags.isDevEnabled) {
+                ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ⚠️ DexKit unavailable — cannot resolve the employee gate; skipping.");
+                FeatureStatusTracker.setBroken("DevOptions", "DexKit unavailable on this device.");
+            }
+            return;
         }
         try {
             findAndHookDynamicMethod(bridge);

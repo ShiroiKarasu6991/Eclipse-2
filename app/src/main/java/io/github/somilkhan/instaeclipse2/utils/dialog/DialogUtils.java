@@ -42,6 +42,7 @@ import java.io.FileReader;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.Xposed.Module;
+import io.github.somilkhan.instaeclipse2.mods.devops.DevOptionsUnlockHook;
 import io.github.somilkhan.instaeclipse2.mods.devops.config.ConfigManager;
 import io.github.somilkhan.instaeclipse2.mods.ghost.ui.GhostEmojiManager;
 import io.github.somilkhan.instaeclipse2.mods.location.LocationPickerActivity;
@@ -1797,7 +1798,11 @@ public class DialogUtils {
     // ==== SECTIONS ====
 
     @SuppressLint("SetTextI18n")
-    /** Launches Instagram's developer settings; needs Developer mode on and a restart to apply. */
+    /**
+     * Launches Instagram's developer settings. Needs Developer mode on: the gate hook reads the
+     * flag live and the toggle installs the MobileConfig override, so no restart is needed once
+     * DexKit is ready (otherwise it applies on the next start).
+     */
     private static void openInstagramDevOptions(Context context) {
         if (!FeatureFlags.isDevEnabled) {
             showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_dev_open_ig),
@@ -1828,6 +1833,9 @@ public class DialogUtils {
         devModeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             FeatureFlags.isDevEnabled = isChecked;
             SettingsManager.saveAllFlags();
+            // The gate hook reads the flag live; this installs the part that only used to
+            // run during the startup sweep, so the change applies without a restart.
+            DevOptionsUnlockHook.onDevModeChanged(isChecked);
         });
 
         layout.addView(devModeSwitch);
