@@ -169,12 +169,22 @@ public final class CommentMedia {
             Object session = null;
             for (Object r : roots) if (session == null && r != null) session = firstOfType(r, SESSION, 3, null);
             if (session != null && mediaId != null) {
-                Class<?> cache = session.getClass().getClassLoader().loadClass("com.instagram.feed.media.MediaCache");
-                Object mc = cache.getMethod("getInstance", session.getClass()).invoke(null, session);
-                Method get = cache.getMethod("get", String.class);
-                Object m = get.invoke(mc, mediaId);
-                if (m == null && !mediaId.equals(pk)) m = get.invoke(mc, pk);
-                if (m != null) author = FeedVideoDownloadHook.extractUsernameFromMediaObject(m);
+                try {
+                    Class<?> cache = session.getClass().getClassLoader().loadClass("com.instagram.feed.media.MediaCache");
+                    // getInstance takes a session supertype (UserSession/Session), not the concrete
+                    // class firstOfType returned, so an exact getMethod(...) match misses it.
+                    Method getInstance = compatibleSingleArgMethod(cache, "getInstance", session.getClass());
+                    Object mc = getInstance != null ? getInstance.invoke(null, session) : null;
+                    if (mc != null) {
+                        Method get = cache.getMethod("get", String.class);
+                        Object m = get.invoke(mc, mediaId);
+                        if (m == null && !mediaId.equals(pk)) m = get.invoke(mc, pk);
+                        if (m != null) author = FeedVideoDownloadHook.extractUsernameFromMediaObject(m);
+                    }
+                } catch (Throwable t) {
+                    // the author-search fallback below still runs
+                    ModuleLog.line("(Eclipse2|CommentMedia) media cache: " + t);
+                }
             }
             for (Object r : roots) { // fallback: the post's Media among the sheet's objects
                 if (author != null || r == null || pk == null) break;
@@ -187,6 +197,22 @@ public final class CommentMedia {
             ModuleLog.line("(Eclipse2|CommentMedia) names: " + t);
         }
         return new String[]{commenter, author};
+    }
+
+    /** Static single-argument method named {@code name} whose parameter accepts {@code argType}
+     *  (the most specific one when several do), or null. Declared methods are scanned up the
+     *  superclass chain because the session class is an implementation of the declared type. */
+    static Method compatibleSingleArgMethod(Class<?> owner, String name, Class<?> argType) {
+        Method best = null;
+        for (Class<?> k = owner; k != null && k != Object.class; k = k.getSuperclass()) {
+            for (Method m : k.getDeclaredMethods()) {
+                if (!Modifier.isStatic(m.getModifiers()) || m.getParameterCount() != 1
+                        || !m.getName().equals(name) || !m.getParameterTypes()[0].isAssignableFrom(argType)) continue;
+                if (best == null || best.getParameterTypes()[0].isAssignableFrom(m.getParameterTypes()[0])) best = m;
+            }
+        }
+        if (best != null) best.setAccessible(true);
+        return best;
     }
 
     /** First object of class {@code type} reachable from root (if idPrefix != null: one holding a String
