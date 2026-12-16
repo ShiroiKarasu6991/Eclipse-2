@@ -565,6 +565,15 @@ public class Module {
 
                     // --- Feature Hooks ---
 
+                    // home feed shows only accounts you follow
+                    // (installed first in the sweep: the feed request can start seconds after
+                    // launch, so this hook must be in place before the slow groups run)
+                    try {
+                        if (!skip("FollowingOnlyFeedHook")) new io.github.somilkhan.instaeclipse2.mods.feed.FollowingOnlyFeedHook().install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | FollowingOnlyFeed): ❌ Failed to hook");
+                    }
+
                     // Developer Options
                     try {
                         if (!skip("DevOptionsUnlockHook")) new DevOptionsUnlockHook().handleDevOptions(dexKitBridge);
@@ -786,13 +795,6 @@ public class Module {
                         if (!skip("SwipeToCameraHook")) new io.github.somilkhan.instaeclipse2.mods.extras.SwipeToCameraHook().install(hostClassLoader);
                     } catch (Throwable t) {
                         ModuleLog.line("(Eclipse 2 | SwipeCamera): ❌ Failed to hook: " + t);
-                    }
-
-                    // home feed shows only accounts you follow
-                    try {
-                        if (!skip("FollowingOnlyFeedHook")) new io.github.somilkhan.instaeclipse2.mods.feed.FollowingOnlyFeedHook().install(dexKitBridge, hostClassLoader);
-                    } catch (Throwable ignored) {
-                        ModuleLog.line("(Eclipse 2 | FollowingOnlyFeed): ❌ Failed to hook");
                     }
 
                     // "Follows you" label on profiles (#239)
