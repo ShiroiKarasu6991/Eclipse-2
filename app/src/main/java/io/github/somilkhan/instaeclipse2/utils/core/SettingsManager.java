@@ -281,6 +281,7 @@ public class SettingsManager {
         FeatureManager.refreshFeatureStatus();
         if (hostProcess) {
             io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook.onSettingsChanged();
+            io.github.somilkhan.instaeclipse2.mods.feed.RoundedFeedPostsHook.onSettingsChanged();
             io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.refreshAll();
             if (appliedHideState != null && appliedHideState != FeatureFlags.hideSpecificChats)
                 io.github.somilkhan.instaeclipse2.mods.ghost.HideChatsHook.refreshKnownAccounts();
@@ -569,6 +570,7 @@ public class SettingsManager {
         FeatureManager.refreshFeatureStatus();
         if (hostProcess) {
             io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook.onSettingsChanged();
+            io.github.somilkhan.instaeclipse2.mods.feed.RoundedFeedPostsHook.onSettingsChanged();
             io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.refreshAll();
             if (appliedHideState != null && appliedHideState != FeatureFlags.hideSpecificChats)
                 io.github.somilkhan.instaeclipse2.mods.ghost.HideChatsHook.refreshKnownAccounts();

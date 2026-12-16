@@ -3233,7 +3233,8 @@ features:
     '458':
       device: NOT RUN (no device)
   tests:
-    unit_or_screenshot: NONE FOUND
+    unit_or_screenshot:
+    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/feed/RoundedFeedPostsHookTest.java
     offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
