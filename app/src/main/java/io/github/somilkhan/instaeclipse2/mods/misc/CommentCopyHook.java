@@ -436,7 +436,6 @@ public class CommentCopyHook {
     private static final XC_MethodHook SHOW_MENU_HOOK = new XC_MethodHook() {
         @Override
         protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-            if (!FeatureFlags.enableCopyComment) return;
             try {
                 Activity ctx = currentActivity;
                 if (ctx == null) return;
@@ -453,13 +452,15 @@ public class CommentCopyHook {
                 if (comment == null) return;
 
                 String text = findLongestTextField(comment);
-                // #242: image / GIF comments get a Download button (GIF-only comments have no text)
+                // #242: image / GIF comments get a Download button (GIF-only comments have no text).
+                // The copy-comment switch gates the text actions, not the media download.
                 java.util.List<String> media = io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.urls(ctx, comment);
-                if ((text == null || text.trim().isEmpty()) && media.isEmpty()) return;
+                boolean copy = FeatureFlags.enableCopyComment;
+                if (!CommentPopupPolicy.shouldShow(copy, text, media)) return;
 
                 String[] names = media.isEmpty() ? new String[2] // {commenter, post author} for the file name
                         : io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.names(comment, mediaId, heldValue, repo, param.thisObject);
-                showCopyPopup(ctx, text == null ? "" : text.trim(), media, commentId, names);
+                showCopyPopup(ctx, CommentPopupPolicy.popupText(copy, text), media, commentId, names);
             } catch (Throwable t) {
                 ModuleLog.line("(Eclipse 2 | CopyComment): ❌ hook body – " + t);
             }
