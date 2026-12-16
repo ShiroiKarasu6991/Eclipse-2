@@ -230,7 +230,7 @@ def verify_inventory():
     keys = set()
     var_types = dict((v, t) for t, v in re.findall(r'\b([A-Z]\w+)\s+(\w+)\s*=\s*new\s+\1\b', text))
     for line in text.splitlines():
-        ks = re.findall(r'(?:skip|isolatedInstall)\(\s*"([^"]+)"', line)
+        ks = re.findall(r'(?:skip|skipDexKit|isolatedInstall)\(\s*"([^"]+)"', line)
         if not ks:
             continue
         keys.update(ks)
