@@ -2,6 +2,8 @@ package io.github.somilkhan.instaeclipse2.mods.media;
 
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Method;
 
@@ -59,5 +61,29 @@ public class CommentMediaTest {
         assertNull(CommentMedia.compatibleSingleArgMethod(NoMatchCache.class, "getInstance", SessionImpl.class));
         assertNull(CommentMedia.compatibleSingleArgMethod(ExactCache.class, "other", SessionImpl.class));
         assertNull(CommentMedia.compatibleSingleArgMethod(ExactCache.class, "getInstance", String.class));
+    }
+
+    private static boolean looksLikeMediaUrl(String url) throws Exception {
+        Method m = CommentMedia.class.getDeclaredMethod("looksLikeMediaUrl", String.class);
+        m.setAccessible(true);
+        return (Boolean) m.invoke(null, url);
+    }
+
+    @Test public void acceptsGiphyUrlsOfAnyRendition() throws Exception {
+        assertTrue(looksLikeMediaUrl("https://media.giphy.com/media/abc123/giphy.gif"));
+        assertTrue(looksLikeMediaUrl("https://media.giphy.com/media/abc123/giphy.mp4"));
+    }
+
+    @Test public void acceptsGifPathsAndMetaCdnHosts() throws Exception {
+        assertTrue(looksLikeMediaUrl("https://example.com/clip.gif"));
+        assertTrue(looksLikeMediaUrl("https://scontent.cdninstagram.com/v/t51.2885-15/a.jpg"));
+        assertTrue(looksLikeMediaUrl("https://scontent.xx.fbcdn.net/v/t50.2886-16/a.mp4"));
+    }
+
+    @Test public void rejectsNonMediaAndNonHttpValues() throws Exception {
+        assertFalse(looksLikeMediaUrl("https://example.com/page"));
+        assertFalse(looksLikeMediaUrl("ftp://cdninstagram.com/file"));
+        assertFalse(looksLikeMediaUrl("just text"));
+        assertFalse(looksLikeMediaUrl(null));
     }
 }

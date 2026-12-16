@@ -64,6 +64,13 @@ public final class CommentMedia {
                 }
                 for (Method m : c.getMethods()) {
                     if (m.getParameterCount() != 0 || Modifier.isStatic(m.getModifiers())) continue;
+                    if (m.getReturnType() == String.class) {
+                        try {
+                            Object r = m.invoke(o);
+                            if (r instanceof String s && looksLikeMediaUrl(s) && !out.contains(s)) out.add(s);
+                        } catch (Throwable ignored) {}
+                        continue;
+                    }
                     String rt = m.getReturnType().getName();
                     if (rt.equals(MEDIA) || (rt.startsWith("com.instagram.api.schemas.")
                             && (rt.contains("Comment") || rt.contains("Giphy") || rt.contains("MediaInfo")))) {
@@ -75,6 +82,14 @@ public final class CommentMedia {
             ModuleLog.line("(Eclipse2|CommentMedia) ⚠️ " + t);
         }
         return out;
+    }
+
+    /** An http URL that looks like comment media: a Giphy GIF or an Instagram/Facebook CDN file. */
+    private static boolean looksLikeMediaUrl(String url) {
+        if (url == null || !url.startsWith("http")) return false;
+        String u = url.toLowerCase(java.util.Locale.ROOT);
+        return u.contains("giphy.com") || u.contains(".gif")
+                || u.contains("cdninstagram.com") || u.contains("fbcdn.net");
     }
 
     /** First http URL reachable through getUrl()-style getters of a Giphy schema object. */
