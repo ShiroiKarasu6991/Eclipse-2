@@ -65,6 +65,7 @@ public final class CompanionSync {
             SharedPreferences.Editor e = ig.edit();
             int applied = 0;
             boolean airplaneChanged = false;
+            boolean themeChanged = false;
             for (Map.Entry<String, ?> entry : all.entrySet()) {
                 String tsKey = entry.getKey();
                 if (!tsKey.startsWith(TS) || !(entry.getValue() instanceof Long)) continue;
@@ -78,6 +79,7 @@ public final class CompanionSync {
                 else continue;
                 e.putLong(APPLIED + key, ts);
                 if ("airplaneMode".equals(key)) airplaneChanged = true;
+                if (isThemeKey(key)) themeChanged = true;
                 applied++;
             }
             if (applied == 0) return false;
@@ -86,6 +88,9 @@ public final class CompanionSync {
             FeatureManager.refreshFeatureStatus();
             // Airplane mode stops / restarts the live connection right away, as in the menu.
             if (airplaneChanged) io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook.apply();
+            // Same as the live-broadcast path: a theme change that only arrived through
+            // this pull still needs its hooks (they may be off from startup) and a redraw.
+            if (themeChanged) refreshTheme();
             ModuleLog.line("(Eclipse 2) Sync: applied " + applied + " setting(s) changed in the companion app");
             return true;
         } catch (Throwable t) {
@@ -197,6 +202,21 @@ public final class CompanionSync {
             // still syncs when the companion is opened while Instagram is running.
             ModuleLog.line("(Eclipse 2) Sync: companion push failed: " + t);
         }
+    }
+
+    /** Settings that decide what the custom theme resolves to. */
+    static boolean isThemeKey(String key) {
+        return "customThemeEnabled".equals(key) || "themePresetId".equals(key)
+                || "themeLightPresetId".equals(key) || "themePaletteJson".equals(key);
+    }
+
+    /** Re-installs the theme hooks if needed and redraws the open screen, on the main thread. */
+    private static void refreshTheme() {
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.ensureInstalled();
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.invalidate();
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
+        });
     }
 
     /** Live broadcast applied: remember its stamp so the next pull doesn't apply it again. */
