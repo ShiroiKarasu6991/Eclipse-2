@@ -6,6 +6,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Method;
+import java.util.List;
 
 import org.junit.Test;
 
@@ -36,6 +37,10 @@ public class CommentMediaTest {
     }
 
     static class SubCache extends ExactCache {}
+
+    static class Cycle {
+        Object next;
+    }
 
     @Test public void resolvesTheDeclaredSupertype() throws Exception {
         Method m = CommentMedia.compatibleSingleArgMethod(ExactCache.class, "getInstance", SessionImpl.class);
@@ -95,7 +100,102 @@ public class CommentMediaTest {
         assertFalse(CommentMedia.isGifUrl(null));
     }
 
-    // ── obfuscated Giphy schema extraction ────────────────────────────────────
+    // ── GIF info found by shape, no class name ────────────────────────────────
+    //
+    // The fake models mirror Instagram's obfuscated Giphy schema as the 454 dex shows it:
+    // info has two getters returning the images interface, images has a getter returning the
+    // rendition interface, rendition has three String getters and Integer width/height.
 
-    interface CommentGiphyMediaInfoIntf {}
+    interface FakeRendition {
+        String A00();      // webp
+        String A01();      // mp4
+        Integer A02();     // width
+        String getUrl();   // the GIF, declared last on purpose
+    }
+
+    interface FakeImages {
+        FakeRendition A03();
+    }
+
+    interface FakeGifInfo {
+        FakeImages A04();  // images
+        FakeImages A05();  // first_party_cdn_proxied_images
+        String getTitle();
+    }
+
+    static class FakeRenditionImpl implements FakeRendition {
+        public String A00() { return "https://media.giphy.com/media/abc/giphy.webp"; }
+        public String A01() { return "https://media.giphy.com/media/abc/giphy.mp4"; }
+        public Integer A02() { return 480; }
+        public String getUrl() { return "https://media.giphy.com/media/abc/giphy.gif"; }
+    }
+
+    static class FakeImagesImpl implements FakeImages {
+        public FakeRendition A03() { return new FakeRenditionImpl(); }
+    }
+
+    static class FakeGifInfoImpl implements FakeGifInfo {
+        public FakeImages A04() { return new FakeImagesImpl(); }
+        public FakeImages A05() { return new FakeImagesImpl(); }
+        public String getTitle() { return "party"; }
+    }
+
+    /** Instagram's selected comment: the raw comment is a field on it. */
+    static class FakeSelected {
+        final FakeRawComment raw;
+        FakeSelected(FakeRawComment raw) { this.raw = raw; }
+    }
+
+    /** Instagram's raw comment: its own getter answers the Giphy info. */
+    interface FakeRawComment {
+        FakeGifInfo A06();
+    }
+
+    static class FakeRawCommentImpl implements FakeRawComment {
+        public FakeGifInfo A06() { return new FakeGifInfoImpl(); }
+    }
+
+    /** A user profile model, whose one URL getter must not be mistaken for a GIF. */
+    interface FakeUser {
+        String A07();
+        String A08();
+    }
+
+    static class FakeUserImpl implements FakeUser {
+        public String A07() { return "https://scontent.cdninstagram.com/v/profile.jpg"; }
+        public String A08() { return "someone"; }
+    }
+
+    @Test public void findsTheGifThroughTheSelectedRawCommentField() {
+        Object selected = new FakeSelected(new FakeRawCommentImpl());
+        List<String> urls = CommentMedia.gifUrls(selected);
+        assertEquals("https://media.giphy.com/media/abc/giphy.gif", urls.get(0));
+        assertTrue(urls.contains("https://media.giphy.com/media/abc/giphy.webp"));
+        assertTrue(urls.contains("https://media.giphy.com/media/abc/giphy.mp4"));
+    }
+
+    @Test public void readsTheGifInfoItself() {
+        assertEquals("https://media.giphy.com/media/abc/giphy.gif",
+                CommentMedia.gifUrls(new FakeGifInfoImpl()).get(0));
+    }
+
+    @Test public void doesNotMistakeAProfileForAGif() {
+        assertTrue(CommentMedia.gifUrls(new FakeUserImpl()).isEmpty());
+        assertNull(CommentMedia.gifInfo(new FakeUserImpl()));
+    }
+
+    @Test public void survivesCyclesAndNulls() {
+        Cycle cycle = new Cycle();
+        cycle.next = cycle;
+        assertTrue(CommentMedia.gifUrls(cycle).isEmpty());
+        assertTrue(CommentMedia.gifUrls(null).isEmpty());
+    }
+
+    @Test public void recognisesTheShapesOnly() {
+        assertTrue(CommentMedia.isGifInfoModel(FakeGifInfo.class));
+        assertTrue(CommentMedia.isGifInfoModel(FakeGifInfoImpl.class));
+        assertFalse(CommentMedia.isGifInfoModel(FakeImages.class));
+        assertFalse(CommentMedia.isGifInfoModel(FakeRendition.class));
+        assertFalse(CommentMedia.isGifInfoModel(FakeUser.class));
+    }
 }

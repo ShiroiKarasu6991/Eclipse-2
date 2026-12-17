@@ -35,6 +35,8 @@ public final class CommentMedia {
         List<String> out = new ArrayList<>();
         if (comment == null) return out;
         try {
+            List<String> gif = gifUrls(comment);
+            if (!gif.isEmpty()) return gif;
             Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
             ArrayDeque<Object[]> queue = new ArrayDeque<>();
             queue.add(new Object[]{comment, 0});
@@ -83,6 +85,202 @@ public final class CommentMedia {
             }
         } catch (Throwable t) {
             ModuleLog.line("(Eclipse2|CommentMedia) ⚠️ " + t);
+        }
+        return out;
+    }
+
+    // ── GIF info by shape, no class name ─────────────────────────────────────
+    //
+    // HushGram (github.com/SysAdminDoc/HushGram, CommentPhoto.java) reads a GIF comment as: the
+    // selected comment's raw comment (a field on it), then the raw comment interface's own no-arg
+    // getter returning CommentGiphyMediaInfoIntf, then that model's two image sets, each set's
+    // fixed_height rendition, and the rendition's url / webp / mp4 strings. Instagram renames all
+    // of those classes and methods on every build, so the chain is found here by shape instead:
+    // info = two getters returning an images interface, images = a getter returning a rendition
+    // interface, rendition = three String getters (url, webp, mp4) and Integer width/height.
+
+    private static final int GIF_DEPTH = 4;
+    private static final int GIF_OBJECTS = 300;
+
+    /** The GIF a comment carries, its GIF URL first; empty when no GIF model is reachable. */
+    public static List<String> gifUrls(Object root) {
+        Object info = gifInfo(root);
+        return info == null ? Collections.emptyList() : gifInfoUrls(info);
+    }
+
+    /**
+     * The Giphy info model reachable from [root]: [root] itself, a field of it (the raw comment on
+     * a selected comment), a no-arg interface getter's answer, or an item of a list. Null if none.
+     */
+    static Object gifInfo(Object root) {
+        if (root == null) return null;
+        Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        ArrayDeque<Object[]> queue = new ArrayDeque<>();
+        queue.add(new Object[]{root, 0});
+        while (!queue.isEmpty() && seen.size() < GIF_OBJECTS) {
+            Object[] entry = queue.poll();
+            Object o = entry[0];
+            int depth = (int) entry[1];
+            if (o == null || !seen.add(o)) continue;
+            if (isGifInfoModel(o.getClass())) return o;
+            Object read = readGifInfo(o);
+            if (read != null) return read;
+            if (depth >= GIF_DEPTH) continue;
+            if (o instanceof Iterable<?> items) {
+                for (Object item : items) queue.add(new Object[]{item, depth + 1});
+                continue;
+            }
+            if (o.getClass().isArray()) {
+                for (int i = 0, n = java.lang.reflect.Array.getLength(o); i < n; i++) {
+                    queue.add(new Object[]{java.lang.reflect.Array.get(o, i), depth + 1});
+                }
+                continue;
+            }
+            Class<?> c = o.getClass();
+            String n = c.getName();
+            if (n.startsWith("android.") || n.startsWith("androidx.") || n.startsWith("java.")
+                    || n.startsWith("kotlin.") || n.startsWith("kotlinx.")) continue;
+            for (Class<?> k = c; k != null && k != Object.class; k = k.getSuperclass()) {
+                for (Field f : k.getDeclaredFields()) {
+                    if (!wrappable(f.getType())) continue;
+                    try { f.setAccessible(true); queue.add(new Object[]{f.get(o), depth + 1}); } catch (Throwable ignored) {}
+                }
+            }
+            for (Method m : interfaceMethods(c)) {
+                if (m.getParameterCount() != 0 || Modifier.isStatic(m.getModifiers()) || !wrappable(m.getReturnType())) continue;
+                try { queue.add(new Object[]{m.invoke(o), depth + 1}); } catch (Throwable ignored) {}
+            }
+        }
+        return null;
+    }
+
+    /** [o]'s interface getter that returns a Giphy info model, called, or null. */
+    private static Object readGifInfo(Object o) {
+        for (Method m : interfaceMethods(o.getClass())) {
+            if (m.getParameterCount() != 0 || Modifier.isStatic(m.getModifiers()) || !isGifInfoModel(m.getReturnType())) continue;
+            try {
+                Object info = m.invoke(o);
+                if (info != null) return info;
+            } catch (Throwable ignored) {}
+        }
+        return null;
+    }
+
+    /** An object a walk may follow: an app model, never a Context, a View or a platform object. */
+    private static boolean wrappable(Class<?> type) {
+        if (type.isPrimitive() || type == String.class || type == Object.class) return false;
+        if (Context.class.isAssignableFrom(type) || android.view.View.class.isAssignableFrom(type)) return false;
+        String n = type.getName();
+        return !n.startsWith("android.") && !n.startsWith("androidx.") && !n.startsWith("java.")
+                && !n.startsWith("kotlin.") && !n.startsWith("kotlinx.");
+    }
+
+    /** Every interface of [type], its superclasses' included, once each. */
+    static List<Class<?>> interfacesOf(Class<?> type) {
+        List<Class<?>> out = new ArrayList<>();
+        for (Class<?> k = type; k != null && k != Object.class; k = k.getSuperclass()) {
+            for (Class<?> i : k.getInterfaces()) addInterface(i, out);
+        }
+        return out;
+    }
+
+    private static void addInterface(Class<?> i, List<Class<?>> out) {
+        if (i == null || out.contains(i)) return;
+        out.add(i);
+        for (Class<?> parent : i.getInterfaces()) addInterface(parent, out);
+    }
+
+    /** No-arg methods declared on [type]'s interfaces, one per name and return type. */
+    static List<Method> interfaceMethods(Class<?> type) {
+        List<Method> out = new ArrayList<>();
+        Set<String> seen = new java.util.HashSet<>();
+        for (Class<?> i : interfacesOf(type)) {
+            for (Method m : i.getDeclaredMethods()) {
+                if (!seen.add(m.getName() + m.getReturnType().getName())) continue;
+                out.add(m);
+            }
+        }
+        return out;
+    }
+
+    /** Whether [type] is (or implements) the Giphy info model, by shape. */
+    static boolean isGifInfoModel(Class<?> type) {
+        if (type.isInterface() && gifInfoShape(type)) return true;
+        for (Class<?> i : interfacesOf(type)) if (gifInfoShape(i)) return true;
+        return false;
+    }
+
+    private static boolean gifInfoShape(Class<?> type) {
+        if (!type.isInterface()) return false;
+        int imageSets = 0;
+        boolean title = false;
+        for (Method m : type.getDeclaredMethods()) {
+            if (m.getParameterCount() != 0 || Modifier.isStatic(m.getModifiers())) continue;
+            Class<?> rt = m.getReturnType();
+            if (rt == String.class) title = true;
+            else if (imagesShape(rt)) imageSets++;
+        }
+        return imageSets >= 2 && title;
+    }
+
+    private static boolean imagesShape(Class<?> type) {
+        if (!type.isInterface()) return false;
+        for (Method m : type.getDeclaredMethods()) {
+            if (m.getParameterCount() != 0 || Modifier.isStatic(m.getModifiers())) continue;
+            if (renditionShape(m.getReturnType())) return true;
+        }
+        return false;
+    }
+
+    private static boolean renditionShape(Class<?> type) {
+        if (!type.isInterface()) return false;
+        int strings = 0, numbers = 0;
+        for (Method m : type.getDeclaredMethods()) {
+            if (m.getParameterCount() != 0 || Modifier.isStatic(m.getModifiers())) continue;
+            Class<?> rt = m.getReturnType();
+            if (rt == String.class) strings++;
+            else if (rt == Integer.class || rt == int.class) numbers++;
+        }
+        return strings >= 3 && numbers >= 1;
+    }
+
+    /**
+     * The GIF's URLs as [info] lists them: each image set's renditions, Instagram's own copy or
+     * Giphy's, the getUrl() answer (the GIF) before the webp and mp4, duplicates dropped.
+     */
+    static List<String> gifInfoUrls(Object info) {
+        List<String> out = new ArrayList<>();
+        if (info == null) return out;
+        for (Object images : returned(info, CommentMedia::imagesShape)) {
+            for (Object rendition : returned(images, CommentMedia::renditionShape)) {
+                List<String> named = new ArrayList<>();
+                List<String> urls = new ArrayList<>();
+                for (Method m : interfaceMethods(rendition.getClass())) {
+                    if (m.getParameterCount() != 0 || Modifier.isStatic(m.getModifiers()) || m.getReturnType() != String.class) continue;
+                    try {
+                        Object value = m.invoke(rendition);
+                        if (!(value instanceof String s) || !s.startsWith("http") || urls.contains(s) || named.contains(s)) continue;
+                        if (m.getName().equals("getUrl")) named.add(s); else urls.add(s);
+                    } catch (Throwable ignored) {}
+                }
+                urls.sort((a, b) -> Boolean.compare(isGifUrl(b), isGifUrl(a)));
+                for (String url : named) if (!out.contains(url)) out.add(url);
+                for (String url : urls) if (!out.contains(url)) out.add(url);
+            }
+        }
+        return out;
+    }
+
+    /** The answers of [o]'s no-arg interface getters whose return type has [shape]. */
+    private static List<Object> returned(Object o, java.util.function.Predicate<Class<?>> shape) {
+        List<Object> out = new ArrayList<>();
+        if (o == null) return out;
+        for (Method m : interfaceMethods(o.getClass())) {
+            if (m.getParameterCount() != 0 || Modifier.isStatic(m.getModifiers()) || !shape.test(m.getReturnType())) continue;
+            try {
+                Object value = m.invoke(o);
+                if (value != null && !out.contains(value)) out.add(value);
+            } catch (Throwable ignored) {}
         }
         return out;
     }
