@@ -31,6 +31,7 @@ import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.mods.feed.ZoomableImageView;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
@@ -77,13 +78,9 @@ public class CommentPhotoZoomHook {
     /** Index of the ImageUrl argument in the hooked open method; -1 until install resolves it. */
     private static volatile int sImageArg = -1;
 
-    /**
-     * The feature switch. The wiring task replaces this with the real
-     * {@code FeatureFlags.enableCommentPhotoZoom} read (see the report); false keeps the hook inert
-     * until then.
-     */
+    /** The feature switch. */
     static boolean featureFlagValue() {
-        return false;
+        return FeatureFlags.enableCommentPhotoZoom;
     }
 
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
@@ -96,7 +93,7 @@ public class CommentPhotoZoomHook {
             }
             sImageArg = imageUrlIndex(open.getParameterTypes(), CommentPhotoZoomHook::isImageUrlType);
             XposedBridge.hookMethod(open, OPEN_HOOK);
-            FeatureStatusTracker.setHooked(FEATURE);
+            FeatureStatusTracker.setHooked("CommentPhotoZoom");
             ModuleLog.line(TAG + " ✅ hook installed on " + open.getDeclaringClass().getName()
                     + "." + open.getName() + " (image arg " + sImageArg + ")");
         } catch (Throwable t) {

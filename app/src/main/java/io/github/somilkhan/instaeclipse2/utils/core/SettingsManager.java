@@ -242,6 +242,11 @@ public class SettingsManager {
         editor.putBoolean("enableCaptionCopy", FeatureFlags.enableCaptionCopy);
         editor.putBoolean("disableDoubleTapLike", FeatureFlags.disableDoubleTapLike);
         editor.putBoolean("enablePhotoZoom", FeatureFlags.enablePhotoZoom);
+        editor.putBoolean("loopStories", FeatureFlags.loopStories);
+        editor.putBoolean("stopTabSwipe", FeatureFlags.stopTabSwipe);
+        editor.putBoolean("enableCommentPhotoZoom", FeatureFlags.enableCommentPhotoZoom);
+        editor.putBoolean("callBlocker", FeatureFlags.callBlocker);
+        editor.putBoolean("keepHdrUploads", FeatureFlags.keepHdrUploads);
         editor.putBoolean("enablePostDownload", FeatureFlags.enablePostDownload);
         editor.putBoolean("enableStoryDownload", FeatureFlags.enableStoryDownload);
         editor.putBoolean("enableReelDownload", FeatureFlags.enableReelDownload);
@@ -519,6 +524,11 @@ public class SettingsManager {
         FeatureFlags.enableCaptionCopy = prefs.getBoolean("enableCaptionCopy", false);
         FeatureFlags.disableDoubleTapLike = prefs.getBoolean("disableDoubleTapLike", false);
         FeatureFlags.enablePhotoZoom = prefs.getBoolean("enablePhotoZoom", false);
+        FeatureFlags.loopStories = prefs.getBoolean("loopStories", false);
+        FeatureFlags.stopTabSwipe = prefs.getBoolean("stopTabSwipe", false);
+        FeatureFlags.enableCommentPhotoZoom = prefs.getBoolean("enableCommentPhotoZoom", false);
+        FeatureFlags.callBlocker = prefs.getBoolean("callBlocker", false);
+        FeatureFlags.keepHdrUploads = prefs.getBoolean("keepHdrUploads", false);
         FeatureFlags.enablePostDownload = prefs.getBoolean("enablePostDownload", false);
         FeatureFlags.enableStoryDownload = prefs.getBoolean("enableStoryDownload", false);
         FeatureFlags.enableReelDownload = prefs.getBoolean("enableReelDownload", false);

@@ -276,4 +276,11 @@ public class FeatureFlags {
     public static volatile String  customEmojiPath = "";        // path to the user-picked EmojiCompat emoji font
     public static volatile String  downloaderCustomPath = "";   // human-readable display path
     public static volatile String  downloaderCustomUri  = "";   // SAF tree URI string for actual writes
+
+    // Batch 1 hooks
+    public static volatile boolean loopStories = false;            // replay the playing story instead of moving on
+    public static volatile boolean stopTabSwipe = false;           // main tabs change only on a tab tap, never a swipe
+    public static volatile boolean enableCommentPhotoZoom = false; // pinch / drag / double-tap zoom on comment photos
+    public static volatile boolean callBlocker = false;            // keep incoming calls quiet
+    public static volatile boolean keepHdrUploads = false;         // keep the gain map on HDR photo uploads
 }

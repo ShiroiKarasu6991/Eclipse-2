@@ -21,6 +21,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
@@ -58,11 +59,9 @@ public class LoopStoryHook {
     private static Method resumeMethod; // interface (String, boolean)V
 
     // --- Settings wiring point -------------------------------------------------
-    // The settings task replaces this body with `return FeatureFlags.loopStories;` after
-    // adding the field. It is deliberately false until then: no shared file is edited here.
     /** Current value of the Story Loop setting. */
     static boolean featureFlagValue() {
-        return false;
+        return FeatureFlags.loopStories;
     }
 
     /** Whether the user turned Story Loop on. */
@@ -205,7 +204,7 @@ public class LoopStoryHook {
             XposedBridge.deoptimizeMethod(completion); // keep the replay check a real call
             ModuleLog.line(TAG + "✅ Hooked " + completion.getName() + " / " + replayCheck.getName()
                     + (seekToMethod != null ? " (video seek " + seekToMethod.getName() + ")" : " (photos only)"));
-            FeatureStatusTracker.setHooked(FEATURE);
+            FeatureStatusTracker.setHooked("LoopStories");
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ " + t);
             if (enabled()) FeatureStatusTracker.setBroken(FEATURE, String.valueOf(t));

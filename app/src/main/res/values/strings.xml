@@ -295,6 +295,11 @@
     <string name="ig_feat_voice_download">Voice download</string>
     <string name="ig_feat_max_upload_quality">Max upload quality</string>
     <string name="ig_feat_photo_zoom">Photo zoom</string>
+    <string name="ig_feat_loop_stories">Story loop</string>
+    <string name="ig_feat_stop_tab_swipe">Tab swipe lock</string>
+    <string name="ig_feat_comment_photo_zoom">Comment zoom</string>
+    <string name="ig_feat_call_blocker">Call blocker</string>
+    <string name="ig_feat_hdr_uploads">HDR uploads</string>
     <string name="ig_chat_export_none">No messages loaded for this chat yet</string>
     <string name="ig_dialog_ghost_jump_first">Jump-to-First-Message Button in Chats</string>
     <string name="ig_jump_first_message">Jump to first message</string>
@@ -792,6 +797,11 @@ Stay on this screen until it finishes.</string>
     <string name="ig_call_confirm_audio">Start an audio call?</string>
     <string name="ig_call_confirm_call">Call</string>
     <string name="ig_call_confirm_video">Start a video call?</string>
+    <string name="ig_dialog_stories_loop">Loop Stories</string>
+    <string name="ig_dialog_nav_stop_tab_swipe">Stop Tab Swiping</string>
+    <string name="ig_dialog_misc_comment_photo_zoom">Zoom Comment Photos</string>
+    <string name="ig_dialog_misc_call_blocker">Block Incoming Calls</string>
+    <string name="ig_dialog_misc_hdr_uploads">Keep HDR on Uploads</string>
     <string name="ig_disable_search_history">Don\'t Save Searches</string>
     <string name="ig_hide_dm_suggestions">Hide suggested accounts in Messages</string>
     <string name="ig_hide_instants">Hide Instants</string>

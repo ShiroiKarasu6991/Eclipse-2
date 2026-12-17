@@ -6,6 +6,8 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
+
 public class HdrUploadsHookTest {
 
     @Test
@@ -35,8 +37,16 @@ public class HdrUploadsHookTest {
     }
 
     @Test
-    public void switchStaysOffUntilTheFeatureIsWired() {
-        assertFalse(HdrUploadsHook.featureFlagValue());
+    public void switchFollowsTheFeatureFlag() {
+        boolean before = FeatureFlags.keepHdrUploads;
+        try {
+            FeatureFlags.keepHdrUploads = false;
+            assertFalse(HdrUploadsHook.featureFlagValue());
+            FeatureFlags.keepHdrUploads = true;
+            assertTrue(HdrUploadsHook.featureFlagValue());
+        } finally {
+            FeatureFlags.keepHdrUploads = before;
+        }
     }
 
     @Test

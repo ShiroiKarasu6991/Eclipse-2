@@ -17,6 +17,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
@@ -58,12 +59,9 @@ public class HdrUploadsHook {
     /** True only while the final renderer runs, so the color flag hook cannot leak outside it. */
     static final ThreadLocal<Boolean> IN_RENDERER = new ThreadLocal<>();
 
-    /**
-     * The feature switch. The feature-connect task wires this to the FeatureFlags field; it is
-     * false until then, so every hook below answers exactly what Instagram answered.
-     */
+    /** The feature switch. */
     static boolean featureFlagValue() {
-        return false;
+        return FeatureFlags.keepHdrUploads;
     }
 
     /**

@@ -21,6 +21,7 @@ import java.util.Map;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 import io.github.somilkhan.instaeclipse2.xposedcompat.AndroidAppHelper;
@@ -91,13 +92,9 @@ public final class CallBlockerHook {
         }
     }
 
-    /**
-     * Wiring point for the settings task: replace the body with
-     * {@code return FeatureFlags.callBlocker;}. Until then the installed hook never changes a
-     * call, so no setting or UI is needed yet.
-     */
+    /** The feature switch. */
     static boolean featureFlagValue() {
-        return false;
+        return FeatureFlags.callBlocker;
     }
 
     /**

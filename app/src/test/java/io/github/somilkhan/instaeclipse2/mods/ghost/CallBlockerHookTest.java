@@ -12,6 +12,8 @@ import java.util.List;
 import org.junit.After;
 import org.junit.Test;
 
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
+
 /** Call blocker's answers, on call text shaped the way Instagram's call object writes it. */
 public class CallBlockerHookTest {
 
@@ -112,11 +114,17 @@ public class CallBlockerHookTest {
     }
 
     @Test
-    public void dropChangesNothingWhileTheFeatureIsUnwired() {
-        assertFalse(CallBlockerHook.featureFlagValue());
-        assertFalse(CallBlockerHook.drop(call("Incoming", "42", "someone")));
-        assertFalse(CallBlockerHook.drop(null));
-        assertFalse(CallBlockerHook.drop("not a call"));
+    public void dropChangesNothingWhileTheFeatureIsOff() {
+        boolean before = FeatureFlags.callBlocker;
+        FeatureFlags.callBlocker = false;
+        try {
+            assertFalse(CallBlockerHook.featureFlagValue());
+            assertFalse(CallBlockerHook.drop(call("Incoming", "42", "someone")));
+            assertFalse(CallBlockerHook.drop(null));
+            assertFalse(CallBlockerHook.drop("not a call"));
+        } finally {
+            FeatureFlags.callBlocker = before;
+        }
     }
 
     @Test

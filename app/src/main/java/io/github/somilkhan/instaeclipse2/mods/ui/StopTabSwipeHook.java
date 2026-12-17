@@ -16,6 +16,8 @@ import java.util.WeakHashMap;
 import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 import io.github.somilkhan.instaeclipse2.utils.ui.ViewPager2Input;
 
@@ -41,11 +43,10 @@ public final class StopTabSwipeHook {
     private StopTabSwipeHook() {}
 
     /**
-     * The settings switch this hook is gated on. Until the flag is wired it stays off, so the hook
-     * is inert; the wiring task replaces the body with {@code return FeatureFlags.stopTabSwipe;}.
+     * The settings switch this hook is gated on.
      */
     static boolean featureFlagValue() {
-        return false; // TODO stop-tab-swipe wiring: return FeatureFlags.stopTabSwipe;
+        return FeatureFlags.stopTabSwipe;
     }
 
     // ---- pure decisions (unit-tested, no Android types) ----
@@ -194,7 +195,10 @@ public final class StopTabSwipeHook {
                 hooked++;
             } catch (Throwable ignored) {}
         }
-        if (hooked > 0) touchHooked = true;
+        if (hooked > 0) {
+            touchHooked = true;
+            FeatureStatusTracker.setHooked("StopTabSwipe");
+        }
         ModuleLog.line(TAG + "main tab pager touch gate on " + inner.getName() + ": " + hooked);
     }
 }
