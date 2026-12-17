@@ -86,4 +86,16 @@ public class CommentMediaTest {
         assertFalse(looksLikeMediaUrl("just text"));
         assertFalse(looksLikeMediaUrl(null));
     }
+
+    @Test public void gifUrlOnlyAcceptsClearlyGifValues() {
+        assertTrue(CommentMedia.isGifUrl("https://media.giphy.com/media/x/giphy.gif"));
+        assertTrue(CommentMedia.isGifUrl("https://example.com/a.gif?x=1"));
+        assertFalse(CommentMedia.isGifUrl("https://scontent.cdninstagram.com/v/a.jpg"));
+        assertFalse(CommentMedia.isGifUrl("https://example.com/page"));
+        assertFalse(CommentMedia.isGifUrl(null));
+    }
+
+    // ── obfuscated Giphy schema extraction ────────────────────────────────────
+
+    interface CommentGiphyMediaInfoIntf {}
 }
