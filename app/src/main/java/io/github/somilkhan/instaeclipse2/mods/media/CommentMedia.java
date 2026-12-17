@@ -67,7 +67,10 @@ public final class CommentMedia {
                     if (m.getReturnType() == String.class) {
                         try {
                             Object r = m.invoke(o);
-                            if (r instanceof String s && looksLikeMediaUrl(s) && !out.contains(s)) out.add(s);
+                            // Only clearly-GIF values here: a generic CDN URL on the comment
+                            // subtree is usually the author's profile picture, and offering
+                            // that as "comment media" would download the wrong file.
+                            if (r instanceof String s && isGifUrl(s) && !out.contains(s)) out.add(s);
                         } catch (Throwable ignored) {}
                         continue;
                     }
@@ -88,8 +91,16 @@ public final class CommentMedia {
     private static boolean looksLikeMediaUrl(String url) {
         if (url == null || !url.startsWith("http")) return false;
         String u = url.toLowerCase(java.util.Locale.ROOT);
-        return u.contains("giphy.com") || u.contains(".gif")
-                || u.contains("cdninstagram.com") || u.contains("fbcdn.net");
+        return isGifUrl(url) || u.contains("cdninstagram.com") || u.contains("fbcdn.net");
+    }
+
+    /** A URL that is clearly an (animated) GIF: a Giphy rendition or a .gif path. */
+    static boolean isGifUrl(String url) {
+        if (url == null || !url.startsWith("http")) return false;
+        String u = url.toLowerCase(java.util.Locale.ROOT);
+        int q = u.indexOf('?');
+        String path = q >= 0 ? u.substring(0, q) : u;
+        return u.contains("giphy.com") || path.endsWith(".gif");
     }
 
     /** First http URL reachable through getUrl()-style getters of a Giphy schema object. */

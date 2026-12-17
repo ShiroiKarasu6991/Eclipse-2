@@ -40,6 +40,35 @@ public class CommentCopyHook {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static volatile Activity currentActivity = null;
 
+    /**
+     * The resumed activity at install time, from ActivityThread's records. Needed because
+     * the onResume hook is installed after IG's first resume; without a seed the comment
+     * popup stays dead until the user re-resumes the app. Best effort: hidden-API access
+     * is allowed for Xposed modules, but any failure just leaves the tracker as before.
+     */
+    private static void seedCurrentActivity() {
+        try {
+            Class<?> activityThread = Class.forName("android.app.ActivityThread");
+            Object thread = activityThread.getMethod("currentActivityThread").invoke(null);
+            java.lang.reflect.Field mapField = activityThread.getDeclaredField("mActivities");
+            mapField.setAccessible(true);
+            for (Object record : ((java.util.Map<?, ?>) mapField.get(thread)).values()) {
+                if (record == null) continue;
+                Class<?> rc = record.getClass();
+                java.lang.reflect.Field activityField = rc.getDeclaredField("activity");
+                activityField.setAccessible(true);
+                Object a = activityField.get(record);
+                java.lang.reflect.Field pausedField = rc.getDeclaredField("paused");
+                pausedField.setAccessible(true);
+                if (a instanceof Activity act && !act.isFinishing() && !pausedField.getBoolean(record)) {
+                    currentActivity = act;
+                    return;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static final String CACHE_KEY = "CommentCopy_ShowMenu";
     private static final String CACHE_RESOLVER_KEY = "CommentCopy_Resolver";
 
@@ -88,6 +117,11 @@ public class CommentCopyHook {
                     currentActivity = (Activity) p.thisObject;
                 }
             });
+            // The sweep installs this hook seconds after IG resumed its first activity,
+            // so no onResume arrives until the user backgrounds and returns - and the
+            // comment popup silently never shows. Seed the tracker with the activity
+            // that is already resumed.
+            seedCurrentActivity();
             XposedHelpers.findAndHookMethod(Activity.class, "onDestroy", new XC_MethodHook() {
                 @Override protected void afterHookedMethod(MethodHookParam p) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(p.method);
                     if (currentActivity == p.thisObject) currentActivity = null;
