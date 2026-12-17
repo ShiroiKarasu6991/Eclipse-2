@@ -55,7 +55,7 @@ Ghost Mode · Messages · Stories · Reels · Downloads & media · Feed · Likes
 | **Tests** | 764 unit tests in CI — 762 passed, 0 failed, 2 skipped |
 
 <details>
-<summary><b>Known issues in 1.0.0</b></summary>
+<summary><b>Known issues in 1.0.1</b></summary>
 
 - **In-app patcher:** patching works. Installing the patched build over the official Instagram needs the official app uninstalled first, because the patched build carries a different signature.
 - A few edge shapes (some thread types, some feed layouts, some Instagram builds) can behave differently. Jump to first message and Hide suggestions both have safety fallbacks.
@@ -88,7 +88,7 @@ Toggle the module off/on in Vector/LSPosed/LSPatch, force-stop Instagram, reopen
 <details>
 <summary><b>Module missing or "unsupported"</b></summary>
 
-1.0.0 needs libxposed API 102 (Vector 2.2+ / LSPosed 2.1+ / LSPatch 1.0+). Older frameworks get one unsupported log line and no hooks.
+1.0.1 needs libxposed API 102 (Vector 2.2+ / LSPosed 2.1+ / LSPatch 1.0+). Older frameworks get one unsupported log line and no hooks.
 </details>
 
 <details>

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 1.0.1 (versionCode 28) — for Instagram 457.0.0.55.73
+
+Patch release with fixes only.
+
+### Fixes
+
+- **Feed:** following-only mode installs its hook earlier, shows at runtime whether it is active, and retries a failed lookup after a short cache instead of staying missing.
+- **Feed:** suggested rows are hidden correctly in wrapped and follow-button units. (#95)
+- **Comments:** comment media downloads work again, including photos and GIFs, and no longer depend on the copy option. (#83)
+- **Comments:** the comment popup opens in the right activity, and profile pictures stay out of comment media downloads. (#96)
+- **Appearance:** turning rounded corners off restores every clipped media view. (#84)
+- **Appearance:** color and preset picks are saved immediately, so custom colors persist. (#82)
+- **Developer options:** the screen no longer crashes when DexKit fails to initialize. (#85)
+- **Backup:** JSON override imports work again. (#79)
+
 ## 1.0.0 (versionCode 27) — for Instagram 457.0.0.55.73
 
 First stable release, built on libxposed API 102.
