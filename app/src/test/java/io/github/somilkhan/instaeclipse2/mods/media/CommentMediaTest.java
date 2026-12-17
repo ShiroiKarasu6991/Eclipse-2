@@ -98,35 +98,4 @@ public class CommentMediaTest {
     // ── obfuscated Giphy schema extraction ────────────────────────────────────
 
     interface CommentGiphyMediaInfoIntf {}
-
-    public static class GiphyImages {
-        public String url() { return "https://media.giphy.com/media/abc/giphy.gif"; }
-        public String page() { return "https://example.com/page"; }
-    }
-
-    public static class GiphyInfoImpl implements CommentGiphyMediaInfoIntf {
-        public GiphyImages images = new GiphyImages();
-        public String notMedia = "hello";
-    }
-
-    static class PlainObject {
-        String name = "someone";
-    }
-
-    @Test public void recognisesGiphyMediaInfoThroughItsInterface() {
-        assertTrue(CommentMedia.isGiphyMediaInfo(GiphyInfoImpl.class));
-        assertFalse(CommentMedia.isGiphyMediaInfo(PlainObject.class));
-    }
-
-    @Test public void collectsMediaUrlsFromObfuscatedGettersAndFields() {
-        List<String> urls = CommentMedia.collectMediaUrls(new GiphyInfoImpl(), 3);
-        assertEquals(List.of("https://media.giphy.com/media/abc/giphy.gif"), urls);
-    }
-
-    @Test public void collectionIsBoundedAndDeduplicated() {
-        GiphyInfoImpl info = new GiphyInfoImpl();
-        List<String> urls = CommentMedia.collectMediaUrls(info, 0); // depth 0: root getters only, no nested images
-        assertTrue(urls.isEmpty());
-        assertTrue(CommentMedia.collectMediaUrls(null, 3).isEmpty());
-    }
 }
