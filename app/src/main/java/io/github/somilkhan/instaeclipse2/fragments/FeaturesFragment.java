@@ -2547,6 +2547,7 @@ public class FeaturesFragment extends Fragment {
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_jump_first, "#5E5CE6", getString(R.string.ig_dialog_ghost_jump_first), "jumpToFirstMessage"),
                 withInfo(createSwitch(R.drawable.ic_ui_phone_check, "#5E5CE6", getString(R.string.ig_call_confirm), "confirmCalls"), R.string.ie_info_confirm_calls),
+                createSwitch(R.drawable.ic_ui_phone_check, "#5E5CE6", getString(R.string.ig_dialog_misc_call_blocker), "callBlocker"),
                 createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_translate_messages), "translateMessages"),
                 createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_bulk_unsend), "bulkUnsend"),
                 createSwitch(R.drawable.ic_ui_save, "#5E5CE6", getString(R.string.ig_dialog_ghost_chat_export), "chatExport")
@@ -2734,6 +2735,7 @@ public class FeaturesFragment extends Fragment {
 
         defs.add(getString(R.string.menu_nav_gestures));
         defs.add(Arrays.asList(createExtrasSwitch(A_GREEN, "disableSwipeToCamera"),
+                createSwitch(R.drawable.ic_tune, A_GREEN, getString(R.string.ig_dialog_nav_stop_tab_swipe), "stopTabSwipe"),
                 withInfo(createSwitch(R.drawable.ic_home, A_GREEN, getString(R.string.ig_back_leaves_home), "backLeavesHome"), R.string.ie_info_back_leaves_home)));
 
         return defs;
@@ -3008,6 +3010,7 @@ public class FeaturesFragment extends Fragment {
                 withInfo(createSwitch(R.drawable.ic_heart, A_SOCIAL, getString(R.string.ig_confirm_likes), "confirmLikes"), R.string.ie_info_confirm_likes),
                 createSwitch(R.drawable.ic_content_copy, A_SOCIAL, getString(R.string.ig_dialog_misc_copy_comment), "enableCopyComment"),
                 createSwitch(R.drawable.ic_search, A_SOCIAL, getString(R.string.ig_dialog_misc_comment_search), "commentSearch"),
+                createSwitch(R.drawable.ic_search, A_SOCIAL, getString(R.string.ig_dialog_misc_comment_photo_zoom), "enableCommentPhotoZoom"),
                 createSwitch(R.drawable.ic_content_copy, A_SOCIAL, getString(R.string.ig_dialog_misc_copy_caption), "enableCaptionCopy"),
                 createSwitch(R.drawable.ic_block, A_SOCIAL, getString(R.string.ig_dialog_misc_disable_repost), "disableRepost")
         ));
@@ -3614,6 +3617,7 @@ public class FeaturesFragment extends Fragment {
         List<Object> defs = new ArrayList<>();
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_story_ring, A_GREEN, getString(R.string.ig_dialog_misc_disable_story_autoswipe), "disableStoryFlipping"),
+                createSwitch(R.drawable.ic_story_ring, A_GREEN, getString(R.string.ig_dialog_stories_loop), "loopStories"),
                 createSwitch(R.drawable.ic_at, A_GREEN, getString(R.string.ig_dialog_misc_view_story_mentions), "enableStoryMentions"),
                 createSwitch(R.drawable.ic_link, A_GREEN, getString(R.string.ig_dialog_misc_story_links), "storyLinks"),
                 createSwitch(R.drawable.ic_info, A_GREEN, getString(R.string.ig_dialog_misc_story_info), "storyInfo"),
@@ -3644,6 +3648,7 @@ public class FeaturesFragment extends Fragment {
                         getString(R.string.ig_dialog_quality_force_reels) + ": " + qualityLabel(current), () -> pickQuality(current)),
                 createExtrasSwitch("#FF9F0A", "highResolutionImages"),
                 createSwitch(R.drawable.ic_upload, "#FF9F0A", getString(R.string.ig_dialog_max_upload_quality), "maxUploadQuality"),
+                createSwitch(R.drawable.ic_upload, "#FF9F0A", getString(R.string.ig_dialog_misc_hdr_uploads), "keepHdrUploads"),
                 createClickable(R.drawable.ic_movie, "#FF9F0A", spoofDeviceLabel(), this::showSpoofDeviceDialog)
         ));
         return defs;

@@ -124,6 +124,9 @@ public class UIHookManager {
         // alone leaves IG's cached stories/reels visible on IG 447.0.0.39+).
         io.github.somilkhan.instaeclipse2.mods.ui.DistractionFreeUIHook.watchActivity(activity);
 
+        // Stop tab swiping: the main tabs change only on a tab tap, never on a sideways swipe.
+        io.github.somilkhan.instaeclipse2.mods.ui.StopTabSwipeHook.watchActivity(activity);
+
         // Fancy bio fonts: the bio's "Change font" button opens the module's font picker.
         io.github.somilkhan.instaeclipse2.mods.ui.FancyBioFontHook.watchActivity(activity);
 

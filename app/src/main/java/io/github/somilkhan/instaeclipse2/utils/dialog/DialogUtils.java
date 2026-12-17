@@ -2409,6 +2409,7 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_dialog_hide_dm_blend, "hideDmBlend"),
                 flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_dialog_misc_hide_share_create_group, "hideShareCreateGroup"),
                 flagSwitch(context, R.drawable.ic_ui_phone_check, A_PRIVACY, R.string.ig_call_confirm, "confirmCalls"),
+                flagSwitch(context, R.drawable.ic_ui_phone_check, A_PRIVACY, R.string.ig_dialog_misc_call_blocker, "callBlocker"),
                 flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_hide_dm_suggestions, "hideDmSuggestions"),
                 flagSwitch(context, R.drawable.ic_ui_bolt_off, A_PRIVACY, R.string.ig_hide_instants, "hideInstants")));
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ig_feat_mark_read_after_reply_hint)));
@@ -2674,6 +2675,7 @@ public class DialogUtils {
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.menu_nav_gestures)));
         layout.addView(cardOf(context, extraSwitch(context, A_SUCCESS, "disableSwipeToCamera"),
+                flagSwitch(context, R.drawable.ic_tune, A_SUCCESS, R.string.ig_dialog_nav_stop_tab_swipe, "stopTabSwipe"),
                 flagSwitch(context, R.drawable.ic_block, A_SUCCESS, R.string.ig_back_leaves_home, "backLeavesHome")));
 
         registerSectionToggleRows("navigation", layout);
@@ -2879,6 +2881,7 @@ public class DialogUtils {
         LinearLayout layout = createSwitchLayout(context);
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_story_ring, A_APPEARANCE, R.string.ig_dialog_misc_disable_story_autoswipe, "disableStoryFlipping"),
+                flagSwitch(context, R.drawable.ic_story_ring, A_APPEARANCE, R.string.ig_dialog_stories_loop, "loopStories"),
                 flagSwitch(context, R.drawable.ic_at, A_APPEARANCE, R.string.ig_dialog_misc_view_story_mentions, "enableStoryMentions"),
                 flagSwitch(context, R.drawable.ic_link, A_APPEARANCE, R.string.ig_dialog_misc_story_links, "storyLinks"),
                 flagSwitch(context, R.drawable.ic_info, A_APPEARANCE, R.string.ig_dialog_misc_story_info, "storyInfo"),
@@ -2985,6 +2988,7 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_heart, A_SOCIAL, R.string.ig_dialog_misc_like_undo, "likeUndo"),
                 flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_dialog_misc_copy_comment, "enableCopyComment"),
                 flagSwitch(context, R.drawable.ic_search, A_SOCIAL, R.string.ig_dialog_misc_comment_search, "commentSearch"),
+                flagSwitch(context, R.drawable.ic_search, A_SOCIAL, R.string.ig_dialog_misc_comment_photo_zoom, "enableCommentPhotoZoom"),
                 flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_dialog_misc_copy_caption, "enableCaptionCopy"),
                 flagSwitch(context, R.drawable.ic_ui_heart_check, A_SOCIAL, R.string.ig_confirm_likes, "confirmLikes"),
                 flagSwitch(context, R.drawable.ic_notification, A_SOCIAL, R.string.ig_confirm_follows, "confirmFollows")));
@@ -3968,6 +3972,7 @@ public class DialogUtils {
         layout.addView(createDivider(context));
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_max_upload_quality, "maxUploadQuality"),
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_misc_hdr_uploads, "keepHdrUploads"),
                 flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_misc_upload_instants, "uploadInstants"),
                 createActionRow(context, R.drawable.ic_ui_phone_spoof, spoofDeviceLabel(context), A_MEDIA,
                         v -> showSpoofDeviceDialog(context, (TextView) findFirstText(v)))));

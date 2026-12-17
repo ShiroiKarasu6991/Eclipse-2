@@ -324,6 +324,12 @@ public class FeatureManager {
         reg(FeatureFlags.enableCaptionCopy,    "CaptionCopy",          R.string.ig_caption_copy_title);
         reg(FeatureFlags.enableCopyComment,    "CopyComment",          R.string.ig_dialog_misc_copy_comment);
         reg(FeatureFlags.enablePhotoZoom,      "PhotoZoom",            R.string.ig_feat_photo_zoom);
+        // Batch 1 hooks
+        reg(FeatureFlags.loopStories,            "LoopStories",        R.string.ig_feat_loop_stories);
+        reg(FeatureFlags.stopTabSwipe,           "StopTabSwipe",       R.string.ig_feat_stop_tab_swipe);
+        reg(FeatureFlags.enableCommentPhotoZoom, "CommentPhotoZoom",   R.string.ig_feat_comment_photo_zoom);
+        reg(FeatureFlags.callBlocker,            "CallBlocker",        R.string.ig_feat_call_blocker);
+        reg(FeatureFlags.keepHdrUploads,         "HdrUploads",         R.string.ig_feat_hdr_uploads);
         // Ported legacy features (tracker ids set by their hooks)
         reg(FeatureFlags.confirmCalls,       "ConfirmCalls",       R.string.ig_call_confirm);
         reg(FeatureFlags.confirmLikes,       "ConfirmLikes",       R.string.ig_confirm_likes);

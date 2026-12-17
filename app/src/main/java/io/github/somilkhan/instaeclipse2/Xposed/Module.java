@@ -960,6 +960,13 @@ public class Module {
                         ModuleLog.line("(Eclipse 2 | CopyComment): ❌ Failed to hook");
                     }
 
+                    // Comment photo zoom
+                    try {
+                        if (!skipDexKit("CommentPhotoZoomHook")) new io.github.somilkhan.instaeclipse2.mods.misc.CommentPhotoZoomHook().install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | CommentPhotoZoom): ❌ Failed to hook");
+                    }
+
                     // Caption Copy
                     try {
                         if (!skipDexKit("CaptionCopyContextMenuHook")) new CaptionCopyContextMenuHook().install(dexKitBridge, lpparam.classLoader);
@@ -1013,6 +1020,13 @@ public class Module {
                         if (!skipDexKit("MaxUploadQualityHook")) new io.github.somilkhan.instaeclipse2.mods.media.MaxUploadQualityHook().install(dexKitBridge, lpparam.classLoader);
                     } catch (Throwable ignored) {
                         ModuleLog.line("(Eclipse2|MaxUploadQuality) ❌ Failed to hook");
+                    }
+
+                    // Keep HDR gain maps on photo uploads
+                    try {
+                        if (!skipDexKit("HdrUploadsHook")) new io.github.somilkhan.instaeclipse2.mods.media.HdrUploadsHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse2|HdrUploads) ❌ Failed to hook");
                     }
 
                     try {
@@ -1124,6 +1138,13 @@ public class Module {
                         ModuleLog.line("(Eclipse 2 | CallConfirm): ❌ Failed to hook");
                     }
 
+                    // Block incoming calls
+                    try {
+                        if (!skipDexKit("CallBlockerHook")) io.github.somilkhan.instaeclipse2.mods.ghost.CallBlockerHook.install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | CallBlocker): ❌ Failed to hook");
+                    }
+
                     // Don't save searches (#280)
                     try {
                         if (!skipDexKit("SearchHistoryHook")) io.github.somilkhan.instaeclipse2.mods.ghost.SearchHistoryHook.install(dexKitBridge, hostClassLoader);
@@ -1150,6 +1171,13 @@ public class Module {
                         if (!skipDexKit("StoryTrayHook")) io.github.somilkhan.instaeclipse2.mods.ui.StoryTrayHook.install(dexKitBridge, hostClassLoader);
                     } catch (Throwable ignored) {
                         ModuleLog.line("(Eclipse 2 | StoryTray): ❌ Failed to hook");
+                    }
+
+                    // Loop the playing story
+                    try {
+                        if (!skipDexKit("LoopStoryHook")) new io.github.somilkhan.instaeclipse2.mods.misc.LoopStoryHook().install(dexKitBridge);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | LoopStory): ❌ Failed to hook");
                     }
 
                     // Story Download
