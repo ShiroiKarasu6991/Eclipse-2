@@ -66,15 +66,14 @@ public final class KeyboardGifHook {
 
     private static final ArrayDeque<PendingGif> PENDING = new ArrayDeque<>();
 
-    private KeyboardGifHook() {
+    public KeyboardGifHook() {
     }
 
     /**
-     * Whether the feature is on. Wired to a FeatureFlags switch when the feature is enabled;
-     * until then it is always off, so nothing is hooked.
+     * Whether the feature is on.
      */
     static boolean featureFlagValue() {
-        return false;
+        return io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.sendKeyboardGifs;
     }
 
     /** One captured GIF waiting for the bitmap and JPEG name Instagram gives its still copy. */
@@ -131,6 +130,7 @@ public final class KeyboardGifHook {
             hookPendingMedia(sendRun, classLoader);
             hookEndpoint(bridge, classLoader);
             ModuleLog.line(TAG + "✅ keyboard GIF hooks installed");
+            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("KeyboardGifs");
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ install: " + t);
         }

@@ -44,11 +44,10 @@ public final class AppProxyHook {
     private AppProxyHook() {}
 
     /**
-     * Whether the feature is on. Currently always false: the wiring task replaces this body with
-     * {@code return FeatureFlags.appProxy;} once the flag exists.
+     * Whether the feature is on.
      */
     static boolean featureFlagValue() {
-        return false;
+        return io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.appProxy;
     }
 
     /** Sets the proxy host alone (the wiring task passes the saved setting). */
@@ -140,6 +139,7 @@ public final class AppProxyHook {
             }
             if (hooked > 0) {
                 installed = true;
+                io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("AppProxy");
                 ModuleLog.line("(Eclipse 2 | AppProxy): hooked " + hooked + " getProxyHostAndPort method(s)");
             } else {
                 ModuleLog.line("(Eclipse 2 | AppProxy): no getProxyHostAndPort method found");

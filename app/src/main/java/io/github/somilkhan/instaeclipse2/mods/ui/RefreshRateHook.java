@@ -50,7 +50,7 @@ public final class RefreshRateHook {
 
     /** The feature switch. */
     static boolean featureFlagValue() {
-        return false;
+        return io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.highestRefreshRate;
     }
 
     /**
@@ -58,7 +58,7 @@ public final class RefreshRateHook {
      * asks for the display's fastest mode.
      */
     static float limitHz() {
-        return 0f;
+        return io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.refreshRateLimit;
     }
 
     /** A display mode: its id, its pixel size and its rate. Plain values so tests need no Android. */

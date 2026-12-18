@@ -90,6 +90,7 @@ final class MenuSearchIndex {
         {R.string.ig_confirm_refresh, "confirmFeedRefresh", "showFeedOptions"},
         {R.string.ig_dialog_downloader_reel_scrubber, "forceReelScrubber", "showReelsOptions"},
         {R.string.ig_dialog_reels_hold_left_slow, "holdLeftSlowMotion", "showReelsOptions"},
+        {R.string.ig_dialog_reels_hide_comment_bar, "hideReelsCommentBar", "showReelsOptions"},
         {R.string.ig_dialog_misc_disable_repost, "disableRepost", "showReelsOptions"},
         {R.string.ig_dialog_misc_disable_story_autoswipe, "disableStoryFlipping", "showStoriesOptions"},
         {R.string.ig_dialog_stories_loop, "loopStories", "showStoriesOptions"},

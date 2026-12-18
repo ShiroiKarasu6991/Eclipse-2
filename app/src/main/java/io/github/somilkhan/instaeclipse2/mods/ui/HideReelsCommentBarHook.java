@@ -50,11 +50,10 @@ public final class HideReelsCommentBarHook {
     }
 
     /**
-     * Whether the feature is on. Wired to a FeatureFlags switch when the feature is enabled;
-     * until then it is always off, so nothing is hooked.
+     * Whether the feature is on.
      */
     static boolean featureFlagValue() {
-        return false;
+        return io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.hideReelsCommentBar;
     }
 
     /** Hooks view attachment; a no-op while {@link #featureFlagValue()} is off. */
@@ -73,6 +72,7 @@ public final class HideReelsCommentBarHook {
                 }
             });
             ModuleLog.line(TAG + "✅ hook installed");
+            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("HideReelsCommentBar");
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ install: " + t);
         }

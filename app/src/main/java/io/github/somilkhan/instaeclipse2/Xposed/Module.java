@@ -759,6 +759,13 @@ public class Module {
                         ModuleLog.line("(Eclipse 2 | Reels): ❌ Failed to hook: " + t);
                     }
 
+                    // Reels viewer: hide the comment bar
+                    try {
+                        if (!skip("HideReelsCommentBarHook")) io.github.somilkhan.instaeclipse2.mods.ui.HideReelsCommentBarHook.install();
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | ReelsCommentBar): ❌ Failed to hook: " + t);
+                    }
+
                     // Extras: lift the 5-account limit
                     try {
                         if (!skipDexKit("AccountLimitHook")) new io.github.somilkhan.instaeclipse2.mods.extras.AccountLimitHook().install(dexKitBridge, hostClassLoader);
@@ -848,6 +855,13 @@ public class Module {
                         if (!skipDexKit("VoiceMessageDownloadHook")) new io.github.somilkhan.instaeclipse2.mods.media.VoiceMessageDownloadHook().install(dexKitBridge, hostClassLoader);
                     } catch (Throwable ignored) {
                         ModuleLog.line("(Eclipse2|VoiceDL) ❌ Failed to hook");
+                    }
+
+                    // Send keyboard GIFs as animated media in DMs
+                    try {
+                        if (!skipDexKit("KeyboardGifHook")) new io.github.somilkhan.instaeclipse2.mods.media.KeyboardGifHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | KeyboardGifs): ❌ Failed to hook");
                     }
 
                     // Keep DM edit history (#243)
@@ -1183,6 +1197,13 @@ public class Module {
                         ModuleLog.line("(Eclipse 2 | RoundedPosts): ❌ Failed to hook");
                     }
 
+                    // Window refresh rate
+                    try {
+                        if (!skip("RefreshRateHook")) io.github.somilkhan.instaeclipse2.mods.ui.RefreshRateHook.install();
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | RefreshRate): ❌ Failed to hook");
+                    }
+
                     // Story tray size and ring color (#283)
                     try {
                         if (!skipDexKit("StoryTrayHook")) io.github.somilkhan.instaeclipse2.mods.ui.StoryTrayHook.install(dexKitBridge, hostClassLoader);
@@ -1218,6 +1239,13 @@ public class Module {
                         ModuleLog.line("(Eclipse 2 | StoryDownload): ❌ Failed to hook");
                     }
 
+                    // Copy on-screen text with Lens (shares the story menu anchors)
+                    try {
+                        if (!skipDexKit("CopyTextViaLensHook")) new io.github.somilkhan.instaeclipse2.mods.media.CopyTextViaLensHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | CopyTextLens): ❌ Failed to hook");
+                    }
+
                     // Reel Download
                     try {
                         if (!skipDexKit("ReelDownloadHook")) new ReelDownloadHook().install(dexKitBridge, lpparam.classLoader);
@@ -1244,6 +1272,14 @@ public class Module {
                         if (!skip("interceptor")) interceptor.handleInterceptor(toCompatParam(lpparam));
                     } catch (Throwable ignored) {
                         ModuleLog.line("(Eclipse 2 | Interceptor): ❌ Failed to hook");
+                    }
+
+                    // App-only proxy (Tigon reads Android's proxy settings otherwise)
+                    try {
+                        io.github.somilkhan.instaeclipse2.mods.network.AppProxyHook.setProxyServer(FeatureFlags.appProxyServer);
+                        if (!skip("AppProxyHook")) io.github.somilkhan.instaeclipse2.mods.network.AppProxyHook.install(lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | AppProxy): ❌ Failed to hook");
                     }
 
                     // Crash guard: drop tasks rejected by already-shut-down executors (carousel/

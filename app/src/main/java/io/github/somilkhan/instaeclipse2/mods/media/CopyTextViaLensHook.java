@@ -34,6 +34,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
+import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
@@ -56,8 +57,15 @@ public final class CopyTextViaLensHook {
 
     private static final String TAG = "(Eclipse2|Lens) ";
 
-    /** Menu row label. Move to strings.xml when the feature is wired (shared file, out of scope). */
+    /** Menu row label; the English fallback when no activity is around to translate it. */
     static final String ROW_LABEL = "Copy text with Lens";
+
+    /** The row label in the user's language. */
+    static String rowLabel() {
+        Activity activity = currentActivity;
+        return activity == null ? ROW_LABEL
+                : I18n.t(activity, io.github.somilkhan.instaeclipse2.R.string.ig_copy_text_lens);
+    }
 
     /** The Google app, whose share target for a picture is Google Lens. */
     static final String LENS_PACKAGE = "com.google.android.googlequicksearchbox";
@@ -77,15 +85,14 @@ public final class CopyTextViaLensHook {
     private static volatile Activity currentActivity;
     private static volatile Handler mainHandler;
 
-    private CopyTextViaLensHook() {
+    public CopyTextViaLensHook() {
     }
 
     /**
-     * Whether the feature is on. Wired to a FeatureFlags switch when the feature is enabled;
-     * until then it is always off, so nothing is hooked.
+     * Whether the feature is on.
      */
     static boolean featureFlagValue() {
-        return false;
+        return io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.copyTextViaLens;
     }
 
     /**
@@ -103,6 +110,9 @@ public final class CopyTextViaLensHook {
             }
             int rows = hookRows(anchors, classLoader);
             int clicks = hookClicks(bridge, classLoader);
+            if (rows > 0 && clicks > 0) {
+                io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("CopyTextViaLens");
+            }
             ModuleLog.line(TAG + "✅ row hooked on " + rows + " builder(s), tap on " + clicks + " dispatcher(s)");
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ install: " + t);
@@ -135,7 +145,7 @@ public final class CopyTextViaLensHook {
             protected void afterHookedMethod(MethodHookParam param) {
                 JitGuard.tick(param.method);
                 if (param.hasThrowable() || !(param.getResult() instanceof CharSequence[] original)) return;
-                CharSequence[] extended = appendRow(original, ROW_LABEL);
+                CharSequence[] extended = appendRow(original, rowLabel());
                 if (extended != original) param.setResult(extended);
             }
         };
@@ -156,7 +166,7 @@ public final class CopyTextViaLensHook {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
                 JitGuard.tick(param.method);
-                if (!isTappedRow(param.args, ROW_LABEL)) return;
+                if (!isTappedRow(param.args, rowLabel())) return;
                 param.setResult(null); // void dispatcher: the row is ours, Instagram has nothing to do
                 Activity activity = currentActivity;
                 main().postDelayed(() -> grab(activity), MENU_CLOSE_DELAY_MS);
@@ -295,7 +305,7 @@ public final class CopyTextViaLensHook {
             } catch (ActivityNotFoundException noLens) {
                 // Fall through to whatever reads pictures.
             }
-            Intent chooser = Intent.createChooser(share, ROW_LABEL)
+            Intent chooser = Intent.createChooser(share, I18n.t(activity, io.github.somilkhan.instaeclipse2.R.string.ig_copy_text_lens))
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             activity.startActivity(chooser);
             ModuleLog.line(TAG + "✅ sent to the share sheet");

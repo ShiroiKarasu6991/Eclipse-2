@@ -292,4 +292,13 @@ public class FeatureFlags {
     public static volatile boolean notificationGroups = false;        // group Instagram's notifications with a summary
     public static volatile boolean notificationGroupsByType = false;  // one group per notification channel
     public static volatile boolean downloadHistory = false;           // remember saved downloads for the history page
+
+    // Batch 3 hooks
+    public static volatile boolean highestRefreshRate = false;  // run windows at the display's best refresh rate
+    public static volatile int refreshRateLimit = 0;            // Hz cap for that mode, 0 = the display's fastest
+    public static volatile boolean copyTextViaLens = false;     // story menu: copy on-screen text through Lens
+    public static volatile boolean hideReelsCommentBar = false; // hide the comment bar in the Reels viewer
+    public static volatile boolean sendKeyboardGifs = false;    // send keyboard GIFs as animated media in DMs
+    public static volatile boolean appProxy = false;            // route Instagram's traffic through the proxy below
+    public static volatile String appProxyServer = "";          // "host:port"; "" = Android's proxy settings
 }
