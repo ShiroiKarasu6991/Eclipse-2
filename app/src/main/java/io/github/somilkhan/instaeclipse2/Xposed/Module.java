@@ -322,8 +322,11 @@ public class Module {
         for (String abi : candidates) {
             try {
                 File library = extractDexKit(abi, appInfo);
-                library.setReadable(true, true);
-                library.setExecutable(true, true);
+                // Android 15+ refuses to dlopen a writable .so (W^X): the extracted
+                // file starts rw------- from FileOutputStream, so drop every write bit.
+                if (!DexKitLibrary.makeReadOnlyForLoad(library)) {
+                    throw new java.io.IOException("cannot make " + library + " read-only for loading");
+                }
                 System.load(library.getAbsolutePath());
                 ModuleLog.line("(Eclipse 2) libdexkit.so loaded for " + abi
                         + " (pageSize=" + pageSizeBytes() + ") from " + library);
