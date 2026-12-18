@@ -277,6 +277,7 @@ public final class StoryTrayOrderHook {
             }
             FeatureStatusTracker.setHooked(FEATURE);
             ModuleLog.line(TAG + "✅ reel store " + storeName + ": hooked " + hooked + " tray lister(s)");
+            FeatureStatusTracker.setHooked("StoryTrayOrder");
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ " + t);
         }

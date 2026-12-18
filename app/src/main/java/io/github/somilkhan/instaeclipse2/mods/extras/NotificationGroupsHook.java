@@ -462,6 +462,7 @@ public final class NotificationGroupsHook {
         if (RUNTIME_LOGGED.compareAndSet(false, true)) {
             FeatureStatusTracker.setRuntimeObserved(FEATURE);
             ModuleLog.line(TAG + "✅ grouping Instagram's notifications");
+            FeatureStatusTracker.setHooked("notificationGroups");
         }
     }
 

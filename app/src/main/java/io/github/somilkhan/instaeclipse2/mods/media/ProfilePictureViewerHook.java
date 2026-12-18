@@ -116,6 +116,7 @@ public final class ProfilePictureViewerHook {
                 }
             });
             ModuleLog.line(TAG + "✅ hook installed");
+            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("ProfilePictureViewer");
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ install: " + t);
         }

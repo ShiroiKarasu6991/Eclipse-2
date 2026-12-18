@@ -334,7 +334,6 @@ public class FeatureManager {
         reg(FeatureFlags.enableCommentGifFavorites, "CommentGifFavorites",   R.string.ig_feat_comment_gif_favorites);
         reg(FeatureFlags.storyTrayOrder,            "StoryTrayOrder",        R.string.ig_feat_story_tray_order);
         reg(FeatureFlags.enableProfilePictureViewer, "ProfilePictureViewer",  R.string.ig_feat_profile_picture_viewer);
-        reg(FeatureFlags.notificationGroups,        "NotificationGroups",    R.string.ig_feat_notification_groups);
         reg(FeatureFlags.downloadHistory,           "DownloadHistory",       R.string.ig_feat_download_history);
         // Ported legacy features (tracker ids set by their hooks)
         reg(FeatureFlags.confirmCalls,       "ConfirmCalls",       R.string.ig_call_confirm);

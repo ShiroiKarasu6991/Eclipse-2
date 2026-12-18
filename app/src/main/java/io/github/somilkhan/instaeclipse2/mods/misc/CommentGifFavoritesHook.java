@@ -76,11 +76,13 @@ public final class CommentGifFavoritesHook {
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
         // Installed always, like CommentPhotoZoomHook: the switch is read at runtime, so turning
         // the feature on in settings does not need a hook reinstall.
+        boolean ok = true;
         try {
             Method popup = CommentCopyHook.class.getDeclaredMethod("showCopyPopup",
                     Context.class, String.class, List.class, String.class, String[].class);
             XposedBridge.hookMethod(popup, SHOW_POPUP);
         } catch (Throwable t) {
+            ok = false;
             ModuleLog.line(TAG + "❌ popup hook: " + t);
         }
         try {
@@ -88,8 +90,10 @@ public final class CommentGifFavoritesHook {
                     CharSequence[].class, int.class, IntConsumer.class);
             XposedBridge.hookMethod(choices, CHOICES);
         } catch (Throwable t) {
+            ok = false;
             ModuleLog.line(TAG + "❌ choices hook: " + t);
         }
+        if (ok) io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("CommentGifFavorites");
     }
 
     /** Remembers the media of the popup CommentCopyHook is building. */
