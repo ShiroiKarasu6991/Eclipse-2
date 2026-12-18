@@ -95,12 +95,12 @@ public class HideNotesTrayHook {
 
     /**
      * The {@code kotlin.Unit.INSTANCE} singleton to return from a skipped tray lambda, or
-     * null when it cannot be loaded. Resolved from the matched method's own return type
-     * when that type is {@code kotlin.Unit} (its class loader is the host's, which is
-     * where the old code failed), otherwise from the host class loader. Never throws:
-     * a missing Unit must skip the tagged tray, not abort the whole install — fetching
-     * it before the DexKit query meant a {@code ClassNotFoundException} stopped the
-     * query from ever running on variants without kotlin.Unit on that loader.
+     * null when it cannot be read. Resolved from the matched method's own return type
+     * when that type is {@code kotlin.Unit}, otherwise from the host class loader. Never
+     * throws: a missing Unit must not abort the install, and the caller still hooks the
+     * tray with a null result (the lambda's result is discarded) instead of skipping it.
+     * Fetching Unit before the DexKit query once meant a {@code ClassNotFoundException}
+     * stopped the query from ever running on variants without kotlin.Unit on that loader.
      */
     static Object unitInstanceFor(Class<?> returnType) {
         try {
@@ -128,12 +128,13 @@ public class HideNotesTrayHook {
                 candidates.add(m);
             }
             if (candidates.isEmpty()) return false;
-            // Only now that a match exists: fetch Unit lazily. If it is unavailable on
-            // this variant, skip the tagged tray and let the caller's fallback proceed.
+            // Only now that a match exists: fetch Unit lazily. A null Unit must not skip the
+            // hook: the composable lambda's result is discarded by the caller, so returning
+            // null still leaves the tray's group empty. On a device the field read also
+            // initialises kotlin.Unit, so INSTANCE is non-null there.
             Object unit = unitInstanceFor(candidates.get(0).getReturnType());
             if (unit == null) {
-                ModuleLog.line(TAG + "⚠️ tagged tray: kotlin.Unit unavailable, skipping tagged tray");
-                return false;
+                ModuleLog.line(TAG + "ℹ️ tagged tray: kotlin.Unit instance unavailable, returning null");
             }
             int n = 0;
             for (java.lang.reflect.Method m : candidates) {
