@@ -195,6 +195,10 @@ public class DownloadSaveService extends Service {
                                 : R.string.ie_download_verified, result.summary);
                         postDoneNotification(notificationId, verified, result.mime, saved);
                         showToast(verified);
+                        DownloadHistoryHook.record(this, captured.mediaId, captured.owner,
+                                captured.filename, result.mime,
+                                saved != null ? saved.toString() : "",
+                                result.file != null ? result.file.length() : 0);
                         ModuleLog.line("(Eclipse2|Download) SAF published " + result.summary);
                     }
                     return;
@@ -217,6 +221,8 @@ public class DownloadSaveService extends Service {
                             : downloadAndSave(fUrl, fFile, fMime, fSave, fUser, fUF);
                 }
                 postDoneNotification(notificationId, "Saved: " + saved.filename, saved.mimeType, saved.uri);
+                DownloadHistoryHook.record(this, null, fUser, saved.filename,
+                        saved.mimeType, saved.uri != null ? saved.uri.toString() : "", 0);
                 showToast(getString(R.string.ig_toast_file_saved, saved.filename));
                 ModuleLog.line("(Eclipse2|Download) SAF published type=" + saved.mimeType);
             } catch (Throwable e) {

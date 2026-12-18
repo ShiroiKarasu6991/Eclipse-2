@@ -228,9 +228,16 @@ public final class StoryTrayOrderHook {
                         List<Object> reels = (List<Object>) result;
                         StoreReader reader = new StoreReader(param.thisObject);
                         List<Object> ordered = order(reels, true, priorityAccounts(), reader, reader);
+                        List<String> names = new ArrayList<>();
+                        for (Object reel : reels) names.add(String.valueOf(reader.account(reel)));
+                        List<String> after = new ArrayList<>();
+                        for (Object reel : ordered) after.add(String.valueOf(reader.account(reel)));
+                        ModuleLog.line(TAG + "tray order priority=" + priorityAccounts()
+                                + " changed=" + (ordered != reels) + " before=" + names + " after=" + after);
                         if (ordered != reels) param.setResult(ordered);
-                    } catch (Throwable ignored) {
+                    } catch (Throwable t) {
                         // Fail open: the tray keeps Instagram's order.
+                        ModuleLog.line(TAG + "⚠️ tray order failed open: " + t);
                     }
                 }
             };
