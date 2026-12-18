@@ -19,15 +19,17 @@ public class ReleaseVersionTest {
     @Test
     public void targetsMatchTheCompatibilityLists() {
         // Release compatibility target; stable = newest checked stable.
-        assertEquals("458.0.0.0.67", ExportBrand.TARGET_INSTAGRAM);
-        assertEquals("457.0.0.55.73", ExportBrand.STABLE_INSTAGRAM);
+        assertEquals("459.0.0.47.68", ExportBrand.TARGET_INSTAGRAM);
+        assertEquals("459.0.0.47.68", ExportBrand.STABLE_INSTAGRAM);
         assertEquals(ExportBrand.TARGET_INSTAGRAM, IgCompat.CHECKED_OFFLINE[0]);
         assertTrue(java.util.Arrays.asList(IgCompat.CHECKED_OFFLINE).contains(ExportBrand.STABLE_INSTAGRAM));
+        assertTrue(java.util.Arrays.asList(IgCompat.CHECKED_OFFLINE).contains("458.0.0.0.67"));
+        assertTrue(java.util.Arrays.asList(IgCompat.CHECKED_OFFLINE).contains("457.0.0.55.73"));
         // No build of this release has been run on a device yet; don't claim one.
         assertEquals(0, IgCompat.DEVICE_TESTED.length);
-        assertEquals("https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-457-0-0-55-73-release/",
+        assertEquals("https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-459-0-0-47-68-release/",
                 ExportBrand.apkMirrorUrl(ExportBrand.STABLE_INSTAGRAM));
-        assertEquals("https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-458-0-0-0-67-release/",
+        assertEquals("https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-459-0-0-47-68-release/",
                 ExportBrand.apkMirrorUrl(ExportBrand.TARGET_INSTAGRAM));
     }
 

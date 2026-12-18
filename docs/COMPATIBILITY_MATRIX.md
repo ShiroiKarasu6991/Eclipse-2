@@ -1,15 +1,15 @@
 # Instagram compatibility matrix
 
 Status of Eclipse 2 **1.0.0 (versionCode 27, libxposed API 102)** against specific Instagram builds. Every row is
-backed by a committed report or says that it isn't. Last updated 2026-12-13.
+backed by a committed report or says that it isn't. Last updated 2026-12-18.
 
 **1.0.0 release gate: Instagram 457.0.0.55.73** (stable), the same checked-offline evidence as the 0.10.0 gate run
 below — no new harness run is claimed for 1.0.0 in this document. That 0.10.0 run re-checked the build offline
 through the API 102 adapter
 ([report](hook-verify/report-457.0.0.55.73-386314291-api102.md), base split SHA-256 `231847e8…bec8de8bf6fca`, see
 [APK evidence](agent/APK_EVIDENCE.md)): 113 steps, OK=106, PARTIAL=1 (VoiceMessageDownload), FAIL=1 (LocationSpoof, harness
-only), NO-HOOK=5 (runtime-only). 458 builds must not regress but are not a gate. Rows below 457 were produced with
-0.9.0/0.10.0 and are kept for history.
+only), NO-HOOK=5 (runtime-only). 458 and 459 builds must not regress but are not a gate. Rows below 457 were produced
+with 0.9.0/0.10.0 and are kept for history.
 
 ## Terms
 
@@ -31,6 +31,7 @@ only), NO-HOOK=5 (runtime-only). 458 builds must not regress but are not a gate.
 
 | Instagram version | Build (versionCode) | Channel | Arch | Harness result | Device-tested | Known failures | Status in app |
 |---|---|---|---|---|---|---|---|
+| **459.0.0.47.68** | unknown ([report](hook-verify/report-459.0.0.47.68.md)) | stable | arm64 | 100 steps: OK=90, PARTIAL=2, FAIL=1, NO-HOOK=7, ERROR=0 (2026-12-18). Before this alignment run on the same APK: 91 steps, OK=80, PARTIAL=3, FAIL=2, NO-HOOK=6. | No | PARTIAL: VoiceMessageDownload and HdrUploads. FAIL: LocationSpoof (harness). NO-HOOK steps are runtime-only or lazily installed hooks. | Checked offline |
 | **458.0.0.0.67** (alpha, not a gate) | 386405728 ([report](hook-verify/report-458.0.0.0.67-386405728.md), SHA-256 `eb01e2fa5d60ea85b9c9e1b439e4ca15a6c5d8fe56a93a7746dc96ec052e5ca3`, Uptodown) | alpha | arm64 | 93 steps: OK=86, PARTIAL=1, FAIL=1, NO-HOOK=5 (2026-11-28, after ENG-21). Before ENG-21: LoopStory FAIL. Older 79-step report on 386405730 superseded. | Partial: one device log on 386405710 (a different variant) showed LoopStory and DisappearingSwipe misses, fixed offline (ENG-21/22) but not re-tested on the device | Same harness-only and runtime-only set as 457.0.0.55.73. Variants of this version use different obfuscated names, so a report only covers its own versionCode. | Checked offline |
 | **457.0.0.55.73** | 386314291 ([report](hook-verify/report-457.0.0.55.73-386314291.md), SHA-256 `956023e1af092a9bbcc4ea9a9521d5d2803653a3844e19e0cc76aa6de60152d6`, arm64), 386314341 ([older 79-step report](hook-verify/report-457-hooks_b.md)) | stable | arm64 (386314291) | 113 steps, Piko ports and 0.10.0 catalog features included: OK=106, PARTIAL=1, FAIL=1, NO-HOOK=5 (2026-12-02) | No (the tester logs in `HANDOFF.md` came from older module builds) | VoiceMessageDownload PARTIAL and LocationSpoof FAIL come from the harness. Runtime-only NO-HOOK as above. | Checked offline |
 | 458.0.0.0.72 | unknown | alpha | unknown | **Not run.** This is the newest public alpha (Uptodown, 2026-11-26, SHA-256 `6c79243ae4695200f92bf8f97cad609705087de905893dd02692de6f3a42b249`), but no APK could be fetched from the sandbox: APKPure, APKCombo and APKMirror return 403, and Uptodown returns 410 to non-browser clients. | No | Unknown | Unchecked build (same major) |

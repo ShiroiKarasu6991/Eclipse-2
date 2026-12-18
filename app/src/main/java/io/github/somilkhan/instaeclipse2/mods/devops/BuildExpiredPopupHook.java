@@ -67,28 +67,32 @@ public class BuildExpiredPopupHook {
 
         // ── DexKit path ───────────────────────────────────────────────────────
         try {
-            // Primary: find the show-popup method via "lockout_active" string.
-            List<MethodData> showMethods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
+            // Primary: find the show-popup method. Older builds read "lockout_active" inside
+            // the show method itself. IG 459 moved that string to a small setter on the same
+            // class (A04(Z)V) while the show method (A03(FragmentActivity, ...)V) kept its
+            // shape, so match the string first and then the shape on its owner class.
+            List<MethodData> lockoutMethods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
-                            .usingStrings("lockout_active")
-                            .returnType("void")));
+                            .usingStrings("lockout_active")));
 
-            for (MethodData md : showMethods) {
-                Method method;
-                try { method = md.getMethodInstance(classLoader); } catch (Throwable e) { continue; }
+            java.util.LinkedHashSet<String> lockoutOwners = new java.util.LinkedHashSet<>();
+            for (MethodData md : lockoutMethods) {
+                lockoutOwners.add(md.getClassName());
+                if (!hookedMain) hookedMain = hookShowPopup(md, classLoader, noOpHook);
+            }
 
-                Class<?>[] params = method.getParameterTypes();
-                if (params.length < 1) continue;
-                // Must take FragmentActivity as first arg; skip boolean-only variants
-                if (!params[0].getName().contains("FragmentActivity")) continue;
-
-                XposedBridge.hookMethod(method, noOpHook);
-                DexKitCache.saveMethod(CACHE_SHOW, method);
-                ModuleLog.line("(Eclipse2|BuildExpired) ✅ hooked show-popup → "
-                        + md.getClassName() + "." + md.getName());
-                FeatureStatusTracker.setHooked("RemoveBuildExpiredPopup");
-                hookedMain = true;
-                break;
+            for (String owner : lockoutOwners) {
+                if (hookedMain) break;
+                List<MethodData> candidates = DexKitQueryCache.findMethod(bridge, FindMethod.create()
+                        .matcher(MethodMatcher.create()
+                                .declaredClass(owner)
+                                .returnType("void")));
+                for (MethodData md : candidates) {
+                    if (hookShowPopup(md, classLoader, noOpHook)) {
+                        hookedMain = true;
+                        break;
+                    }
+                }
             }
 
             if (!hookedMain) {
@@ -118,5 +122,24 @@ public class BuildExpiredPopupHook {
         } catch (Throwable t) {
             ModuleLog.line("(Eclipse2|BuildExpired) ❌ install: " + t);
         }
+    }
+
+    /** Hooks a candidate if it is the popup show method: void, first arg FragmentActivity. */
+    private boolean hookShowPopup(MethodData md, ClassLoader classLoader, XC_MethodHook noOpHook) {
+        Method method;
+        try { method = md.getMethodInstance(classLoader); } catch (Throwable e) { return false; }
+        if (method.getReturnType() != void.class) return false;
+
+        Class<?>[] params = method.getParameterTypes();
+        if (params.length < 1) return false;
+        // Must take FragmentActivity as first arg; skip boolean-only variants
+        if (!params[0].getName().contains("FragmentActivity")) return false;
+
+        XposedBridge.hookMethod(method, noOpHook);
+        DexKitCache.saveMethod(CACHE_SHOW, method);
+        ModuleLog.line("(Eclipse2|BuildExpired) ✅ hooked show-popup → "
+                + md.getClassName() + "." + md.getName());
+        FeatureStatusTracker.setHooked("RemoveBuildExpiredPopup");
+        return true;
     }
 }
