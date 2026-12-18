@@ -254,6 +254,13 @@ public class SettingsManager {
         editor.putBoolean("notificationGroups", FeatureFlags.notificationGroups);
         editor.putBoolean("notificationGroupsByType", FeatureFlags.notificationGroupsByType);
         editor.putBoolean("downloadHistory", FeatureFlags.downloadHistory);
+        editor.putBoolean("highestRefreshRate", FeatureFlags.highestRefreshRate);
+        editor.putInt("refreshRateLimit", FeatureFlags.refreshRateLimit);
+        editor.putBoolean("copyTextViaLens", FeatureFlags.copyTextViaLens);
+        editor.putBoolean("hideReelsCommentBar", FeatureFlags.hideReelsCommentBar);
+        editor.putBoolean("sendKeyboardGifs", FeatureFlags.sendKeyboardGifs);
+        editor.putBoolean("appProxy", FeatureFlags.appProxy);
+        editor.putString("appProxyServer", FeatureFlags.appProxyServer);
         editor.putBoolean("enablePostDownload", FeatureFlags.enablePostDownload);
         editor.putBoolean("enableStoryDownload", FeatureFlags.enableStoryDownload);
         editor.putBoolean("enableReelDownload", FeatureFlags.enableReelDownload);
@@ -543,6 +550,13 @@ public class SettingsManager {
         FeatureFlags.notificationGroups = prefs.getBoolean("notificationGroups", false);
         FeatureFlags.notificationGroupsByType = prefs.getBoolean("notificationGroupsByType", false);
         FeatureFlags.downloadHistory = prefs.getBoolean("downloadHistory", false);
+        FeatureFlags.highestRefreshRate = prefs.getBoolean("highestRefreshRate", false);
+        FeatureFlags.refreshRateLimit = prefs.getInt("refreshRateLimit", 0);
+        FeatureFlags.copyTextViaLens = prefs.getBoolean("copyTextViaLens", false);
+        FeatureFlags.hideReelsCommentBar = prefs.getBoolean("hideReelsCommentBar", false);
+        FeatureFlags.sendKeyboardGifs = prefs.getBoolean("sendKeyboardGifs", false);
+        FeatureFlags.appProxy = prefs.getBoolean("appProxy", false);
+        FeatureFlags.appProxyServer = prefs.getString("appProxyServer", "");
         FeatureFlags.enablePostDownload = prefs.getBoolean("enablePostDownload", false);
         FeatureFlags.enableStoryDownload = prefs.getBoolean("enableStoryDownload", false);
         FeatureFlags.enableReelDownload = prefs.getBoolean("enableReelDownload", false);

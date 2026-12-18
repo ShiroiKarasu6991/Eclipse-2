@@ -3085,7 +3085,11 @@ public class FeaturesFragment extends Fragment {
                 createExtrasSwitch("#0A84FF", "notificationGroups"),
                 createSwitch(R.drawable.ic_notification, "#0A84FF", getString(R.string.ig_dialog_misc_show_feature_toasts), "showFeatureToasts"),
                 createSwitch(R.drawable.ic_ui_external, "#0A84FF", getString(R.string.ig_dialog_open_links_externally), "openLinksExternally"),
-                createClickable(R.drawable.ic_link, "#0A84FF", shareDomainLabel(), this::showShareDomainDialog)
+                createClickable(R.drawable.ic_link, "#0A84FF", shareDomainLabel(), this::showShareDomainDialog),
+                createSwitch(R.drawable.ic_ui_gauge, "#0A84FF", getString(R.string.ig_feat_refresh_rate), "highestRefreshRate"),
+                createClickable(R.drawable.ic_ui_gauge, "#0A84FF", refreshRateLabel(), this::chooseRefreshRate),
+                createSwitch(R.drawable.ic_link, "#0A84FF", getString(R.string.ig_feat_app_proxy), "appProxy"),
+                createClickable(R.drawable.ic_link, "#0A84FF", proxyServerLabel(), this::editProxyServer)
         ));
         // Auto-clear cache (mirrors the in-IG dialog's Tools section).
         defs.add(getString(R.string.ig_dialog_section_auto_clear_cache));
@@ -3105,6 +3109,42 @@ public class FeaturesFragment extends Fragment {
         ));
 
         return defs;
+    }
+
+
+    /** Current refresh rate cap: "Fastest" or the chosen hertz. */
+    private String refreshRateLabel() {
+        int hz = localCache.getInt("refreshRateLimit", 0);
+        return getString(R.string.ig_refresh_rate_limit) + "  ·  "
+                + (hz <= 0 ? getString(R.string.ig_refresh_rate_fastest) : hz + " Hz");
+    }
+
+    private void chooseRefreshRate() {
+        final int[] values = {0, 60, 90, 120};
+        String[] labels = {getString(R.string.ig_refresh_rate_fastest), "60 Hz", "90 Hz", "120 Hz"};
+        int current = localCache.getInt("refreshRateLimit", 0), selected = 0;
+        for (int i = 0; i < values.length; i++) if (values[i] == current) selected = i;
+        GlassDialogs.builder(requireContext())
+                .setTitle(R.string.ig_refresh_rate_limit)
+                .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                    putIntPref("refreshRateLimit", values[which]);
+                    dialog.dismiss();
+                    loadAppMenu();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Current proxy server, or a note that Android's own proxy settings are used. */
+    private String proxyServerLabel() {
+        String server = localCache.getString("appProxyServer", "");
+        return getString(R.string.ig_app_proxy_server) + "  ·  "
+                + (server.isEmpty() ? getString(R.string.ig_app_proxy_server_none) : server);
+    }
+
+    private void editProxyServer() {
+        editStringPref(R.string.ig_app_proxy_server, R.string.ig_app_proxy_server_hint,
+                "appProxyServer", this::loadAppMenu);
     }
 
 
@@ -3607,6 +3647,7 @@ public class FeaturesFragment extends Fragment {
                 createExtrasSwitch(A_GREEN, "reelsAutoScroll"),
                 createExtrasSwitch(A_GREEN, "reelsLockScroll"),
                 createSwitch(R.drawable.ic_movie, A_GREEN, getString(R.string.ig_dialog_downloader_reel_scrubber), "forceReelScrubber"),
+                createSwitch(R.drawable.ic_block, A_GREEN, getString(R.string.ig_dialog_reels_hide_comment_bar), "hideReelsCommentBar"),
                 createSwitch(R.drawable.ic_ui_timer, A_GREEN, getString(R.string.ig_dialog_reels_hold_left_slow), "holdLeftSlowMotion"),
                 createSwitch(R.drawable.ic_movie, A_GREEN, getString(R.string.ig_dialog_downloader_offer_speed), "offerPlaybackSpeed")
         ));
@@ -3890,6 +3931,8 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_dialog_downloader_voice), "enableVoiceDownload"),
                 withInfo(createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_dialog_downloader_stickers), "enableStickerDownload"), R.string.ie_info_sticker_download),
                 createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_dialog_downloader_dm_media), "enableDmMediaDownload"),
+                createSwitch(R.drawable.ic_content_copy, "#FF9F0A", getString(R.string.ig_copy_text_lens), "copyTextViaLens"),
+                createSwitch(R.drawable.ic_chat, "#FF9F0A", getString(R.string.ig_feat_keyboard_gifs), "sendKeyboardGifs"),
                 createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_dialog_downloader_offer_audio), "offerAudioDownload"),
                 createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_dialog_misc_save_instants), "saveInstants"),
                 createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_dialog_misc_keep_viewed_instants), "keepViewedInstants"),

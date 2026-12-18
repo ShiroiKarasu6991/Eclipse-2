@@ -2987,6 +2987,166 @@ features:
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed
+- id: RefreshRate
+  preference_keys:
+  - highestRefreshRate
+  name: Refresh rate
+  description: UNKNOWN
+  category: ui
+  source: UNKNOWN
+  flags:
+  - highestRefreshRate
+  hooks:
+  - class: RefreshRateHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/RefreshRateHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify: NOT IN REPORT
+      offline_feature_state: NOT IN REPORT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot:
+    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/ui/RefreshRateHookTest.java
+    offline_verify: NOT RUN
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: CopyTextViaLens
+  preference_keys:
+  - copyTextViaLens
+  name: Copy text with Lens
+  description: UNKNOWN
+  category: media
+  source: UNKNOWN
+  flags:
+  - copyTextViaLens
+  hooks:
+  - class: CopyTextViaLensHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/media/CopyTextViaLensHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify: NOT IN REPORT
+      offline_feature_state: NOT IN REPORT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot:
+    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/CopyTextViaLensHookTest.java
+    offline_verify: NOT RUN
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: HideReelsCommentBar
+  preference_keys:
+  - hideReelsCommentBar
+  name: Hide Comment Bar
+  description: UNKNOWN
+  category: ui
+  source: UNKNOWN
+  flags:
+  - hideReelsCommentBar
+  hooks:
+  - class: HideReelsCommentBarHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/HideReelsCommentBarHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify: NOT IN REPORT
+      offline_feature_state: NOT IN REPORT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot:
+    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/ui/HideReelsCommentBarHookTest.java
+    offline_verify: NOT RUN
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: KeyboardGifs
+  preference_keys:
+  - sendKeyboardGifs
+  name: Keyboard GIFs
+  description: UNKNOWN
+  category: media
+  source: UNKNOWN
+  flags:
+  - sendKeyboardGifs
+  hooks:
+  - class: KeyboardGifHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/media/KeyboardGifHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify: NOT IN REPORT
+      offline_feature_state: NOT IN REPORT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot:
+    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/KeyboardGifHookTest.java
+    offline_verify: NOT RUN
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: AppProxy
+  preference_keys:
+  - appProxy
+  name: App proxy
+  description: UNKNOWN
+  category: network
+  source: UNKNOWN
+  flags:
+  - appProxy
+  hooks:
+  - class: AppProxyHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/network/AppProxyHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify: NOT IN REPORT
+      offline_feature_state: NOT IN REPORT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot:
+    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/network/AppProxyHookTest.java
+    offline_verify: NOT RUN
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
 - id: ConfirmCalls
   preference_keys:
   - confirmCalls
