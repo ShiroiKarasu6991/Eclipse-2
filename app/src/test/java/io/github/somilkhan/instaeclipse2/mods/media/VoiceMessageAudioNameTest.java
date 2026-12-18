@@ -1,6 +1,8 @@
 package io.github.somilkhan.instaeclipse2.mods.media;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -25,5 +27,14 @@ public class VoiceMessageAudioNameTest {
     @Test
     public void doesNotTreatALeadingDotAsAnExtension() {
         assertEquals(".hidden.m4a", VoiceMessageDownloadHook.toAudioName(".hidden"));
+    }
+
+    @Test
+    public void recognisesAudioSourceFieldNames() {
+        assertTrue(VoiceMessageDownloadHook.isAudioSrcName("audioSrc_"));
+        assertTrue(VoiceMessageDownloadHook.isAudioSrcName("audio_src"));
+        assertTrue(VoiceMessageDownloadHook.isAudioSrcName("audioUrl"));
+        assertFalse(VoiceMessageDownloadHook.isAudioSrcName("imageSrc_"));
+        assertFalse(VoiceMessageDownloadHook.isAudioSrcName("audioDurationMs"));
     }
 }

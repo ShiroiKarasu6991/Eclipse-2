@@ -186,7 +186,8 @@ public class VoiceMessageDownloadHook {
                             if (url == null && text == null && !bulk) {
                                 if (msg != null && FeatureFlags.enableVoiceDownload)
                                     ModuleLog.line(TAG + "menu: no voice url (mapper=" + (audioMapper != null)
-                                            + " audioInfo=" + lastAudioHadInfo + ")");
+                                            + " audioInfo=" + lastAudioHadInfo + " media=" + lastAudioMediaSeen
+                                            + " visited=" + lastAudioVisited + ")");
                                 return;
                             }
                             // style template: a regular action row (the first item is the
@@ -978,11 +979,17 @@ public class VoiceMessageDownloadHook {
     }
 
     private static volatile String lastStickerUrl;
-    /** Whether the last {@link #audioUrl} walk reached an AudioInfoIntf (for the menu log). */
+    /** What the last {@link #audioUrl} walk saw (for the menu log). */
     private static volatile boolean lastAudioHadInfo;
+    private static volatile boolean lastAudioMediaSeen;
+    private static volatile int lastAudioVisited;
 
+    /** Walks the message graph for audio: AudioInfo models, Media accessors, containers and
+     *  audio-url fields. Bounded by object count and depth, so it always terminates. */
     static String audioUrl(Object message) {
         lastAudioHadInfo = false;
+        lastAudioMediaSeen = false;
+        lastAudioVisited = 0;
         if (audioMapper == null || audioInfoClass == null) {
             ModuleLog.line(TAG + "audio: mapper=" + (audioMapper != null) + " info=" + (audioInfoClass != null));
             return null;
@@ -996,36 +1003,128 @@ public class VoiceMessageDownloadHook {
                 Object o = e[0];
                 int d = (int) e[1];
                 if (o == null || !seen.add(o)) continue;
+                lastAudioVisited = seen.size();
                 if (audioInfoClass.isInstance(o)) {
                     lastAudioHadInfo = true;
-                    Object map = audioMapper.invoke(null, o);
-                    Object src = map instanceof Map<?, ?> m ? m.get("audio_src") : null;
-                    if (src instanceof String s && s.startsWith("http")) return s;
-                    ModuleLog.line(TAG + "audio: AudioInfo without audio_src (" + (map instanceof Map ? "keys=" + ((Map<?, ?>) map).keySet() : "map=" + map) + ")");
+                    String src = audioInfoSrc(o);
+                    if (src != null) return src;
                     continue;
                 }
-                if (IgModels.isMedia(o)) {
+                String n = o.getClass().getName();
+                boolean ig = n.startsWith("X.") || n.startsWith("com.instagram.");
+                // IG's own zero-arg accessors: Media -> AudioInfo, and the message's
+                // Media getters (A0X/A0Y on 457) which read an Object field, so walking
+                // fields alone can miss the media.
+                if (ig && d <= 3) {
                     for (Method m : o.getClass().getMethods()) {
-                        if (m.getParameterCount() == 0 && m.getReturnType() == audioInfoClass) {
-                            try { q.add(new Object[]{m.invoke(o), d + 1}); } catch (Throwable ignored) {}
+                        if (m.getParameterCount() != 0 || Modifier.isStatic(m.getModifiers())) continue;
+                        Class<?> rt = m.getReturnType();
+                        boolean media = IgModels.isMediaClass(rt.getName());
+                        if (!media && !audioInfoClass.isAssignableFrom(rt)) continue;
+                        try {
+                            Object v = m.invoke(o);
+                            if (v == null) continue;
+                            if (media) lastAudioMediaSeen = true;
+                            q.addLast(new Object[]{v, d + 1});
+                        } catch (Throwable ignored) {}
+                    }
+                }
+                // Content is often carried in a list/map rather than a direct field.
+                if (o instanceof Iterable<?> it) {
+                    if (d < 4) {
+                        int added = 0;
+                        for (Object x : it) {
+                            if (x == null) continue;
+                            q.addLast(new Object[]{x, d + 1});
+                            if (++added >= 40) break;
                         }
                     }
-                    // No continue: the AudioInfo may also sit in a nested pando tree field
-                    // (X.00sT.A0H on 457) that the public accessor does not expose.
+                    continue;
                 }
-                if (d >= 3) continue;
-                String n = o.getClass().getName();
-                if (!n.startsWith("X.") && !n.startsWith("com.instagram.")) continue;
+                if (o instanceof Map<?, ?> mp) {
+                    if (d < 4) {
+                        int added = 0;
+                        for (Object x : mp.values()) {
+                            if (x == null) continue;
+                            q.addLast(new Object[]{x, d + 1});
+                            if (++added >= 40) break;
+                        }
+                    }
+                    continue;
+                }
+                if (o.getClass().isArray()) {
+                    if (d >= 4 || o.getClass().getComponentType().isPrimitive()) continue;
+                    int len = Math.min(java.lang.reflect.Array.getLength(o), 40);
+                    for (int i = 0; i < len; i++) {
+                        Object x = java.lang.reflect.Array.get(o, i);
+                        if (x != null) q.addLast(new Object[]{x, d + 1});
+                    }
+                    continue;
+                }
+                if (d >= 4 || !ig) continue;
                 for (Class<?> k = o.getClass(); k != null && k != Object.class; k = k.getSuperclass()) {
                     for (Field f : k.getDeclaredFields()) {
-                        if (Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive() || f.getType() == String.class) continue;
-                        try { f.setAccessible(true); q.add(new Object[]{f.get(o), d + 1}); } catch (Throwable ignored) {}
+                        if (Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()) continue;
+                        try {
+                            f.setAccessible(true);
+                            Object v = f.get(o);
+                            if (v == null) continue;
+                            if (v instanceof String s) {
+                                // Plain-string audio models (protobuf AudioMessage.audioSrc_).
+                                if (isAudioSrcName(f.getName()) && s.startsWith("http")) return s;
+                                if (s.startsWith("http")) logUrlField(k, f, s);
+                                continue;
+                            }
+                            // Visit likely audio/media fields first, so the object cap does
+                            // not get used up by unrelated subtrees.
+                            String ft = f.getType().getName();
+                            if (ft.contains("Audio") || ft.contains("Voice") || ft.contains("Media"))
+                                q.addFirst(new Object[]{v, d + 1});
+                            else q.addLast(new Object[]{v, d + 1});
+                        } catch (Throwable ignored) {}
                     }
                 }
             }
+            ModuleLog.line(TAG + "audio: none (visited=" + lastAudioVisited + " media=" + lastAudioMediaSeen + ")");
         } catch (Throwable t) {
             ModuleLog.line(TAG + "⚠️ audio url: " + t);
         }
         return null;
+    }
+
+    /** audio_src through IG's Map serializer, else the AudioInfoIntf audio-src getter itself. */
+    private static String audioInfoSrc(Object info) {
+        Object map = null;
+        try {
+            map = audioMapper.invoke(null, info);
+            Object src = map instanceof Map<?, ?> m ? m.get("audio_src") : null;
+            if (src instanceof String s && s.startsWith("http")) return s;
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "audio: map failed: " + t.getClass().getSimpleName());
+        }
+        try {
+            Object direct = audioInfoClass.getMethod("BIH").invoke(info);
+            if (direct instanceof String s && s.startsWith("http")) return s;
+        } catch (Throwable ignored) {}
+        ModuleLog.line(TAG + "audio: AudioInfo without audio_src ("
+                + (map instanceof Map ? "keys=" + ((Map<?, ?>) map).keySet() : "map=" + map) + ")");
+        return null;
+    }
+
+    /** A field name that carries an audio source URL, e.g. audioSrc_, audio_src, audioUrl. */
+    static boolean isAudioSrcName(String name) {
+        String n = name.toLowerCase(Locale.ROOT).replace("_", "");
+        return n.contains("audiosrc") || n.contains("audiourl") || n.equals("audiosource");
+    }
+
+    /** URL-bearing fields seen this process, so the diagnostic stays one line per field. */
+    private static final Set<String> loggedUrlFields = Collections.synchronizedSet(new java.util.HashSet<>());
+
+    /** Normal-level diagnostic: shows which string fields of the message graph carry CDN URLs
+     *  (redacted) when no audio source could be identified. */
+    private static void logUrlField(Class<?> owner, Field f, String url) {
+        if (url == null || !loggedUrlFields.add(owner.getName() + "." + f.getName())) return;
+        ModuleLog.line(TAG + "audio: url field " + owner.getSimpleName() + "." + f.getName()
+                + " = " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.url(url));
     }
 }
