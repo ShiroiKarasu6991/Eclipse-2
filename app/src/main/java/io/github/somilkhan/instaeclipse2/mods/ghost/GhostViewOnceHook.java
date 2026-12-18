@@ -75,6 +75,13 @@ public class GhostViewOnceHook {
     private boolean tryHookViewOnce(DexKitBridge bridge, FindMethod query, String tag, List<Method> resolved) {
         try {
             List<MethodData> methods = DexKitQueryCache.findMethod(bridge, query);
+            if (methods.isEmpty()) {
+                // Normal-level, not a failure marker: some anchors are build-dependent (the
+                // per-item visual_items mutation does not exist as a literal on IG 458/459;
+                // the item_seen reporter above covers the same server effect).
+                ModuleLog.line("(Eclipse 2 | ViewOnce): ℹ️ no method for " + tag);
+                return false;
+            }
             for (MethodData method : methods) {
                 if (method.getParamTypes().size() != 3) continue;
                 if (!String.valueOf(method.getReturnType()).contains("void")) continue;

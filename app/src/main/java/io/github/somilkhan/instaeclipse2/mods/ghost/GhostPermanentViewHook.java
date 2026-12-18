@@ -30,13 +30,14 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * We hook the parser method after it runs and replace any non-permanent
  * view_mode value with "permanent" so Instagram renders the media normally.
  *
- * DexKit fingerprint: the JSON parser is the (1-parameter) method using both
- * "view_mode" AND "expiring_media_client_seen_count". The companion serializer in
- * the same class has 2 parameters, so the parameter count keeps them apart. Do NOT
- * anchor on "archived_media_timestamp" + "view_mode": DexKit matches strings by
- * substring, and a static field-name lookup method in X.0000 contains
- * "archived_media_timestamp" and "initial_view_mode" and matched first on IG 457,
- * so the real parser was never hooked.
+ * DexKit fingerprint: the JSON parser is the (1-parameter) method using
+ * "raven_media", "visual_media" AND "expiring_media_client_seen_count". The companion
+ * serializer in the same class has 2 parameters, so the parameter count keeps them
+ * apart; the voice parser uses "voice_media", so "raven_media" selects the visual one.
+ * Do NOT anchor on "view_mode" or "archived_media_timestamp" alone: DexKit matches
+ * strings by substring, and other methods (a static field-name lookup in X.0000 on
+ * IG 457, a nested media parser) contain those strings, so the real DM parser was
+ * never hooked. Verified unique on IG 457, 458 and 459 (hook-verify).
  */
 public class GhostPermanentViewHook {
 
@@ -57,7 +58,8 @@ public class GhostPermanentViewHook {
         try {
             List<MethodData> methods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
-                            .usingStrings("view_mode", "expiring_media_client_seen_count")
+                            .usingStrings("raven_media", "visual_media",
+                                    "expiring_media_client_seen_count")
                             .paramCount(1)));
 
             if (methods.isEmpty()) {
