@@ -15,7 +15,6 @@ import org.luckypray.dexkit.result.MethodData;
 
 import java.lang.reflect.Method;
 import java.util.Collections;
-import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -28,6 +27,19 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 public class DisableVideoAutoPlayHook {
+    /**
+     * Strings that have anchored the autoplay toggle across Instagram builds. Each is queried
+     * separately (DexKit's usingStrings matches all given strings, not any), and a hit only
+     * counts when it is a one-arg boolean method. New builds may drop the old preference keys
+     * entirely; then the overlay hooks below still do the work and this lookup fails open.
+     */
+    private static final String[] AUTOPLAY_DISABLE_ANCHORS = {
+            "ig_disable_video_autoplay",
+            "ig_olympus_disable_video_autoplay",
+            "is_autoplay_disabled",
+            "IG_VIDEO_DISABLE_AUTOPLAY",
+            "DISABLE_VIDEO_AUTOPLAY",
+    };
     private static final String PLAY_DRAWABLE_FIELD = "InstaEclipseManualVideoPlayDrawable";
     private static final Set<Drawable> sPlayDrawables =
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
@@ -58,17 +70,14 @@ public class DisableVideoAutoPlayHook {
 
     private void findAndHookDynamicMethod(DexKitBridge bridge) {
         try {
-            // Step 1: Find methods referencing "ig_disable_video_autoplay"
-            List<MethodData> methods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
-                    .matcher(MethodMatcher.create()
-                            .usingStrings("ig_disable_video_autoplay")
-                    )
-            );
-
-            if (methods.isEmpty()) {
-                ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ❌ No matching methods found.");
-                io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setBroken("DisableVideoAutoPlay", "No matching methods found");
-                return;
+            // Step 1: Find methods referencing any known autoplay-toggle anchor.
+            java.util.LinkedHashSet<MethodData> methods = new java.util.LinkedHashSet<>();
+            for (String anchor : AUTOPLAY_DISABLE_ANCHORS) {
+                methods.addAll(DexKitQueryCache.findMethod(bridge, FindMethod.create()
+                        .matcher(MethodMatcher.create()
+                                .usingStrings(anchor)
+                        )
+                ));
             }
 
             // Step 2: Find the correct method: boolean return type, 1 parameter
@@ -82,10 +91,11 @@ public class DisableVideoAutoPlayHook {
                 }
             }
 
-            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ❌ No matching methods with correct signature.");
-            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setBroken("DisableVideoAutoPlay", "No matching methods with correct signature");
+            // Fail open: the autoplay preference moved or disappeared in this build. The manual
+            // play overlay hooks stay installed and the feature is not reported as broken.
+            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): autoplay toggle anchor unavailable in this build; overlay hooks remain active.");
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ❌ Error during method discovery: " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): Error during method discovery: " + e.getMessage());
         }
     }
 

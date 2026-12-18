@@ -50,7 +50,7 @@ Ghost Mode · Messages · Stories · Reels · Downloads & media · Feed · Likes
 
 | | |
 |---|---|
-| **Instagram** | `457.0.0.55.73` stable — checked offline (hook-verify), not device-tested in code (`IgCompat.DEVICE_TESTED` is empty) · `458.0.0.0.67` alpha — checked offline only. The in-app recommendation is channel-aware (`IgCompat.recommendedFor`): alpha users are offered the checked alpha build, everyone else the checked stable build. Use an [APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-457-0-0-55-73-release/) build, not Play Store. [Matrix](docs/COMPATIBILITY_MATRIX.md) |
+| **Instagram** | `459.0.0.47.68` stable — checked offline (hook-verify), not device-tested in code (`IgCompat.DEVICE_TESTED` is empty) · `458.0.0.0.67` alpha and `457.0.0.55.73` also checked offline. The in-app recommendation is channel-aware (`IgCompat.recommendedFor`): alpha users are offered the checked alpha build, everyone else the checked stable build. Use an [APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-459-0-0-47-68-release/) build, not Play Store. [Matrix](docs/COMPATIBILITY_MATRIX.md) |
 | **Android / framework** | Android 9+ · libxposed API 102 only: [Vector](https://github.com/JingMatrix/Vector/releases/latest) 2.2+, LSPosed 2.1+, or [LSPatch](https://github.com/JingMatrix/LSPatch/releases/latest) 1.0+. Older frameworks: 1.0.0 logs unsupported and installs nothing |
 | **Tests** | 764 unit tests in CI — 762 passed, 0 failed, 2 skipped |
 

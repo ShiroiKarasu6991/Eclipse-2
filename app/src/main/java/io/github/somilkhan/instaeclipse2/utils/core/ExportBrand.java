@@ -32,13 +32,16 @@ public final class ExportBrand {
     public static final String TELEGRAM = RepoLinks.TELEGRAM_URL;
 
     /**
-     * Main Instagram target of this release (the build named in the CHANGELOG heading). Hooks were
-     * checked on it offline with tools/hook-verify; it has not been tested on a device. See
-     * docs/COMPATIBILITY_MATRIX.md and {@link IgCompat}.
+     * Main Instagram target of this release. Hooks were checked on it offline with
+     * tools/hook-verify; it has not been tested on a device. See docs/COMPATIBILITY_MATRIX.md and
+     * {@link IgCompat}.
      */
-    public static final String TARGET_INSTAGRAM = "458.0.0.0.67";
-    /** Newest stable (non-alpha) build checked offline; offered to users outside the alpha channel. */
-    public static final String STABLE_INSTAGRAM = "457.0.0.55.73";
+    public static final String TARGET_INSTAGRAM = "459.0.0.47.68";
+    /**
+     * Newest stable (non-alpha) build checked offline; offered to users outside the alpha channel.
+     * 459.0.0.47.68 is a stable-channel build, so it is also the main target.
+     */
+    public static final String STABLE_INSTAGRAM = "459.0.0.47.68";
 
     /** APKMirror release page for an Instagram version name, e.g. ".../instagram-457-0-0-55-73-release/". */
     public static String apkMirrorUrl(String versionName) {

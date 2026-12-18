@@ -9,14 +9,15 @@ import org.junit.Test;
 import io.github.somilkhan.instaeclipse2.utils.core.IgCompat.Status;
 
 public class IgCompatTest {
-    private static final String TARGET = ExportBrand.TARGET_INSTAGRAM;   // 458.0.0.0.67, alpha
-    private static final String STABLE = ExportBrand.STABLE_INSTAGRAM;   // 457.0.0.55.73
+    private static final String TARGET = ExportBrand.TARGET_INSTAGRAM;   // 459.0.0.47.68, stable
+    private static final String STABLE = ExportBrand.STABLE_INSTAGRAM;   // 459.0.0.47.68, newest checked stable
     private static final int MAX = Math.max(IgCompat.major(TARGET), IgCompat.major(STABLE));
     private static final int MIN = Math.min(IgCompat.major(TARGET), IgCompat.major(STABLE));
 
     @Test public void checkedBuildsAreCheckedOfflineNotTested() {
         assertEquals(Status.CHECKED_OFFLINE, IgCompat.classify(TARGET));
         assertEquals(Status.CHECKED_OFFLINE, IgCompat.classify(" " + STABLE + " "));
+        assertEquals(Status.CHECKED_OFFLINE, IgCompat.classify("459.0.0.47.68"));
         assertEquals(Status.CHECKED_OFFLINE, IgCompat.classify("458.0.0.0.67"));
         assertEquals(Status.CHECKED_OFFLINE, IgCompat.classify("457.0.0.55.73"));
         assertEquals(Status.CHECKED_OFFLINE, IgCompat.classify("458.0.0.0.57"));
@@ -55,8 +56,8 @@ public class IgCompatTest {
 
     @Test public void stableUsersAreOfferedTheCheckedStable() {
         assertEquals("457.0.0.55.73", IgCompat.recommendedFor("457.0.0.12.34"));
-        assertEquals("457.0.0.55.73", IgCompat.recommendedFor((MAX + 1) + ".0.0.40.71"));
-        assertEquals("457.0.0.55.73", IgCompat.recommendedFor("455.0.0.51.72"));
+        assertEquals("459.0.0.47.68", IgCompat.recommendedFor((MAX + 1) + ".0.0.40.71"));
+        assertEquals("459.0.0.47.68", IgCompat.recommendedFor("455.0.0.51.72"));
     }
 
     @Test public void sameMajorWinsOverChannel() {
@@ -72,7 +73,7 @@ public class IgCompatTest {
 
     @Test public void evidenceSummaryIsHonest() {
         String s = IgCompat.evidenceSummary();
-        assertEquals("458.0.0.0.67, 457.0.0.55.73, 458.0.0.0.57 (offline hook check; no device test)", s);
+        assertEquals("459.0.0.47.68, 458.0.0.0.67, 457.0.0.55.73, 458.0.0.0.57 (offline hook check; no device test)", s);
         assertFalse(s, s.contains("device-tested"));
     }
 

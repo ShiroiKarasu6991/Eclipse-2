@@ -39,7 +39,9 @@ public final class IgCompat {
 
     /** Builds every hook lookup was checked on with tools/hook-verify. The first one is the main target. */
     public static final String[] CHECKED_OFFLINE = {
-            ExportBrand.TARGET_INSTAGRAM, ExportBrand.STABLE_INSTAGRAM,
+            ExportBrand.TARGET_INSTAGRAM, // 459.0.0.47.68, also the newest checked stable build
+            "458.0.0.0.67", // alpha checked before 459; report in docs/hook-verify/
+            "457.0.0.55.73", // previous stable; still the 1.0.x release gate
             "458.0.0.0.57", // alpha the Piko ports were written against; report in docs/hook-verify/
     };
 
