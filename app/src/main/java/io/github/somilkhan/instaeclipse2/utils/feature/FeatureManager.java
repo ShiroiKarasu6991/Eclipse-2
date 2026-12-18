@@ -330,6 +330,11 @@ public class FeatureManager {
         reg(FeatureFlags.enableCommentPhotoZoom, "CommentPhotoZoom",   R.string.ig_feat_comment_photo_zoom);
         reg(FeatureFlags.callBlocker,            "CallBlocker",        R.string.ig_feat_call_blocker);
         reg(FeatureFlags.keepHdrUploads,         "HdrUploads",         R.string.ig_feat_hdr_uploads);
+        // Batch 2 hooks
+        reg(FeatureFlags.enableCommentGifFavorites, "CommentGifFavorites",   R.string.ig_feat_comment_gif_favorites);
+        reg(FeatureFlags.storyTrayOrder,            "StoryTrayOrder",        R.string.ig_feat_story_tray_order);
+        reg(FeatureFlags.enableProfilePictureViewer, "ProfilePictureViewer",  R.string.ig_feat_profile_picture_viewer);
+        reg(FeatureFlags.downloadHistory,           "DownloadHistory",       R.string.ig_feat_download_history);
         // Ported legacy features (tracker ids set by their hooks)
         reg(FeatureFlags.confirmCalls,       "ConfirmCalls",       R.string.ig_call_confirm);
         reg(FeatureFlags.confirmLikes,       "ConfirmLikes",       R.string.ig_confirm_likes);

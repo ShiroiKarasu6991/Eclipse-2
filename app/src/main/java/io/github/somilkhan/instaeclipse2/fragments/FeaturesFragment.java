@@ -3009,6 +3009,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_heart, A_SOCIAL, getString(R.string.ig_dialog_misc_like_undo), "likeUndo"),
                 withInfo(createSwitch(R.drawable.ic_heart, A_SOCIAL, getString(R.string.ig_confirm_likes), "confirmLikes"), R.string.ie_info_confirm_likes),
                 createSwitch(R.drawable.ic_content_copy, A_SOCIAL, getString(R.string.ig_dialog_misc_copy_comment), "enableCopyComment"),
+                createSwitch(R.drawable.ic_content_copy, A_SOCIAL, getString(R.string.ig_feat_comment_gif_favorites), "enableCommentGifFavorites"),
                 createSwitch(R.drawable.ic_search, A_SOCIAL, getString(R.string.ig_dialog_misc_comment_search), "commentSearch"),
                 createSwitch(R.drawable.ic_search, A_SOCIAL, getString(R.string.ig_dialog_misc_comment_photo_zoom), "enableCommentPhotoZoom"),
                 createSwitch(R.drawable.ic_content_copy, A_SOCIAL, getString(R.string.ig_dialog_misc_copy_caption), "enableCaptionCopy"),
@@ -3081,6 +3082,7 @@ public class FeaturesFragment extends Fragment {
         defs.add(Arrays.asList(
                 createExtrasSwitch("#0A84FF", "unlimitedAccounts"),
                 createExtrasSwitch("#0A84FF", "fixNotificationRegistration"),
+                createExtrasSwitch("#0A84FF", "notificationGroups"),
                 createSwitch(R.drawable.ic_notification, "#0A84FF", getString(R.string.ig_dialog_misc_show_feature_toasts), "showFeatureToasts"),
                 createSwitch(R.drawable.ic_ui_external, "#0A84FF", getString(R.string.ig_dialog_open_links_externally), "openLinksExternally"),
                 createClickable(R.drawable.ic_link, "#0A84FF", shareDomainLabel(), this::showShareDomainDialog)
@@ -3618,6 +3620,7 @@ public class FeaturesFragment extends Fragment {
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_story_ring, A_GREEN, getString(R.string.ig_dialog_misc_disable_story_autoswipe), "disableStoryFlipping"),
                 createSwitch(R.drawable.ic_story_ring, A_GREEN, getString(R.string.ig_dialog_stories_loop), "loopStories"),
+                createSwitch(R.drawable.ic_story_ring, A_GREEN, getString(R.string.ig_feat_story_tray_order), "storyTrayOrder"),
                 createSwitch(R.drawable.ic_at, A_GREEN, getString(R.string.ig_dialog_misc_view_story_mentions), "enableStoryMentions"),
                 createSwitch(R.drawable.ic_link, A_GREEN, getString(R.string.ig_dialog_misc_story_links), "storyLinks"),
                 createSwitch(R.drawable.ic_info, A_GREEN, getString(R.string.ig_dialog_misc_story_info), "storyInfo"),
@@ -3875,7 +3878,9 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_gallery, "#FF9F0A", getString(R.string.ig_dialog_downloader_posts), "enablePostDownload"),
                 createSwitch(R.drawable.ic_ui_story_ring, "#FF9F0A", getString(R.string.ig_dialog_downloader_stories), "enableStoryDownload"),
                 createSwitch(R.drawable.ic_ui_movie, "#FF9F0A", getString(R.string.ig_dialog_downloader_reels), "enableReelDownload"),
-                createSwitch(R.drawable.ic_ui_person, "#FF9F0A", getString(R.string.ig_dialog_downloader_profiles), "enableProfileDownload")
+                createSwitch(R.drawable.ic_ui_person, "#FF9F0A", getString(R.string.ig_dialog_downloader_profiles), "enableProfileDownload"),
+                createSwitch(R.drawable.ic_ui_person, "#FF9F0A", getString(R.string.ig_feat_profile_picture_viewer), "enableProfilePictureViewer"),
+                createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_feat_download_history), "downloadHistory")
         ));
 
         defs.add(getString(R.string.feat_options));
