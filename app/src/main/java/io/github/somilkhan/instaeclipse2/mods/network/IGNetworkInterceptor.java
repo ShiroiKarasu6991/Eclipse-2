@@ -150,9 +150,13 @@ public class IGNetworkInterceptor {
                                     if (FeatureFlags.isGhostScreenshot) {
                                         shouldDrop |= uri.getPath().endsWith("/screenshot/") || uri.getPath().endsWith("/ephemeral_screenshot/");
                                     }
-                                    if (FeatureFlags.isGhostViewOnce) {
-                                        shouldDrop |= uri.getPath().endsWith("/item_replayed/");
-                                        shouldDrop |= (uri.getPath().contains("/direct") && uri.getPath().endsWith("/item_seen/"));
+                                    if (FeatureFlags.isGhostViewOnce || FeatureFlags.permanentViewMode) {
+                                        String p = uri.getPath();
+                                        shouldDrop |= p.endsWith("/item_replayed/");
+                                        shouldDrop |= (p.contains("/direct") && p.endsWith("/item_seen/"));
+                                        // IG 457+ per-item visual seen mutation (view-once open).
+                                        shouldDrop |= (p.contains("/direct") && p.contains("/visual_items/")
+                                                && p.endsWith("/seen/"));
                                     }
                                     if (FeatureFlags.isGhostStory) {
                                         // Version-agnostic: getPath() excludes the ?reel=... query, so it
