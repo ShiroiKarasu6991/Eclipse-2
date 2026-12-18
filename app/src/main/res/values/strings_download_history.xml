@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Download history page (companion app). Kept in its own file so the page stays
+     self-contained; the shared strings.xml is not touched by it. -->
+<resources>
+    <string name="download_history_title">Download history</string>
+    <string name="download_history_clear">Clear</string>
+    <string name="download_history_clear_confirm_title">Clear download history?</string>
+    <string name="download_history_clear_confirm_body">This removes the list of saved downloads. The downloaded files stay where they are.</string>
+    <string name="download_history_clear_confirm_action">Clear history</string>
+    <string name="download_history_cleared">Download history cleared</string>
+    <string name="download_history_clear_failed">Could not clear the download history</string>
+    <string name="download_history_empty_title">Nothing saved yet</string>
+    <string name="download_history_empty_body">Downloads you save will be listed here, newest first.</string>
+    <string name="download_history_kind_photo">Photo</string>
+    <string name="download_history_kind_video">Video</string>
+    <string name="download_history_kind_audio">Audio</string>
+    <string name="download_history_kind_other">File</string>
+    <string name="download_history_meta">%1$s · %2$s</string>
+    <plurals name="download_history_count">
+        <item quantity="one">%1$d saved download</item>
+        <item quantity="other">%1$d saved downloads</item>
+    </plurals>
+</resources>
