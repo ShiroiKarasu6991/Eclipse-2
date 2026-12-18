@@ -283,4 +283,13 @@ public class FeatureFlags {
     public static volatile boolean enableCommentPhotoZoom = false; // pinch / drag / double-tap zoom on comment photos
     public static volatile boolean callBlocker = false;            // keep incoming calls quiet
     public static volatile boolean keepHdrUploads = false;         // keep the gain map on HDR photo uploads
+
+    // Batch 2 hooks
+    public static volatile boolean enableCommentGifFavorites = false; // favorite comment GIFs rows in the comment popup
+    public static volatile boolean storyTrayOrder = false;            // reorder the story tray, priority accounts first
+    public static volatile String  storyTrayPriorityAccounts = "";    // one account per line (or comma-separated)
+    public static volatile boolean enableProfilePictureViewer = false; // fullscreen viewer for profile pictures
+    public static volatile boolean notificationGroups = false;        // group Instagram's notifications with a summary
+    public static volatile boolean notificationGroupsByType = false;  // one group per notification channel
+    public static volatile boolean downloadHistory = false;           // remember saved downloads for the history page
 }

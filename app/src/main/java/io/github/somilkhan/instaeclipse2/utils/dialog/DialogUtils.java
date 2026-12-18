@@ -2882,6 +2882,7 @@ public class DialogUtils {
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_story_ring, A_APPEARANCE, R.string.ig_dialog_misc_disable_story_autoswipe, "disableStoryFlipping"),
                 flagSwitch(context, R.drawable.ic_story_ring, A_APPEARANCE, R.string.ig_dialog_stories_loop, "loopStories"),
+                flagSwitch(context, R.drawable.ic_story_ring, A_APPEARANCE, R.string.ig_feat_story_tray_order, "storyTrayOrder"),
                 flagSwitch(context, R.drawable.ic_at, A_APPEARANCE, R.string.ig_dialog_misc_view_story_mentions, "enableStoryMentions"),
                 flagSwitch(context, R.drawable.ic_link, A_APPEARANCE, R.string.ig_dialog_misc_story_links, "storyLinks"),
                 flagSwitch(context, R.drawable.ic_info, A_APPEARANCE, R.string.ig_dialog_misc_story_info, "storyInfo"),
@@ -2987,6 +2988,7 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_heart, A_SOCIAL, R.string.ig_dialog_misc_disable_double_tap_like, "disableDoubleTapLike"),
                 flagSwitch(context, R.drawable.ic_heart, A_SOCIAL, R.string.ig_dialog_misc_like_undo, "likeUndo"),
                 flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_dialog_misc_copy_comment, "enableCopyComment"),
+                flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_feat_comment_gif_favorites, "enableCommentGifFavorites"),
                 flagSwitch(context, R.drawable.ic_search, A_SOCIAL, R.string.ig_dialog_misc_comment_search, "commentSearch"),
                 flagSwitch(context, R.drawable.ic_search, A_SOCIAL, R.string.ig_dialog_misc_comment_photo_zoom, "enableCommentPhotoZoom"),
                 flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_dialog_misc_copy_caption, "enableCaptionCopy"),
@@ -3221,6 +3223,7 @@ public class DialogUtils {
         layout.addView(cardOf(context,
                 extraSwitch(context, A_PRIMARY, "unlimitedAccounts"),
                 extraSwitch(context, A_PRIMARY, "fixNotificationRegistration"),
+                extraSwitch(context, A_PRIMARY, "notificationGroups"),
                 flagSwitch(context, R.drawable.ic_notification, A_PRIMARY, R.string.ig_dialog_misc_show_feature_toasts, "showFeatureToasts"),
                 flagSwitch(context, R.drawable.ic_timer, A_PRIMARY, R.string.ie_safe_pacing, "safePacing")));
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ie_safe_pacing_hint)));
@@ -3917,6 +3920,8 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_stories, "enableStoryDownload"),
                 flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_reels, "enableReelDownload"),
                 flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_profiles, "enableProfileDownload"));
+                flagSwitch(context, R.drawable.ic_ui_person, A_MEDIA, R.string.ig_feat_profile_picture_viewer, "enableProfilePictureViewer");
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_feat_download_history, "downloadHistory");
 
         layout.addView(createDivider(context));
         layout.addView(cardOf(context,

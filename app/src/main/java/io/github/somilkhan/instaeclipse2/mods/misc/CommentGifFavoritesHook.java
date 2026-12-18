@@ -19,6 +19,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.mods.misc.CommentGifFavorites.Favorite;
 import io.github.somilkhan.instaeclipse2.mods.misc.CommentGifFavorites.MenuPlan;
 import io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
 
@@ -54,7 +55,7 @@ public final class CommentGifFavoritesHook {
      * touching the shared flag files.
      */
     static boolean featureFlagValue() {
-        return false;
+        return FeatureFlags.enableCommentGifFavorites;
     }
 
     /** Popup media waiting for the dialog that shows it. */

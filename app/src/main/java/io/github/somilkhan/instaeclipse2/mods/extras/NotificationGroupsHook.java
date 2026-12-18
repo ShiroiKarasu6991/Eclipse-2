@@ -23,6 +23,7 @@ import io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper;
 import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
 import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
@@ -76,18 +77,14 @@ public final class NotificationGroupsHook {
     static final int MAX_PENDING_POSTS = 64;
 
     // --- Settings wiring point -------------------------------------------------
-    /**
-     * Current value of the Notification Groups setting. The settings task replaces this body
-     * with {@code return FeatureFlags.notificationGroups;}; false until then, so the hooks
-     * install but change nothing.
-     */
+    /** Current value of the Notification Groups setting. */
     static boolean featureFlagValue() {
-        return false;
+        return FeatureFlags.notificationGroups;
     }
 
     /** Second switch: a group per notification channel instead of one group. */
     static boolean groupByTypeFlagValue() {
-        return false;
+        return FeatureFlags.notificationGroupsByType;
     }
 
     /** Whether the user turned notification grouping on. */

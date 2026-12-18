@@ -791,6 +791,13 @@ public class Module {
                         ModuleLog.line("(Eclipse 2 | NotificationFix): ❌ Failed to hook: " + t);
                     }
 
+                    // Extras: group Instagram's notifications with a counted summary
+                    try {
+                        if (!skip("NotificationGroupsHook")) new io.github.somilkhan.instaeclipse2.mods.extras.NotificationGroupsHook().install();
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | NotificationGroups): ❌ Failed to hook: " + t);
+                    }
+
                     // Startup tab
                     try {
                         if (!skip("StartupTabHook")) new io.github.somilkhan.instaeclipse2.mods.ui.StartupTabHook().install(hostClassLoader);
@@ -958,6 +965,13 @@ public class Module {
                         if (!skipDexKit("CommentCopyHook")) new CommentCopyHook().install(dexKitBridge, lpparam.classLoader);
                     } catch (Throwable ignored) {
                         ModuleLog.line("(Eclipse 2 | CopyComment): ❌ Failed to hook");
+                    }
+
+                    // Comment GIF favorites (rows in the comment copy popup)
+                    try {
+                        if (!skipDexKit("CommentGifFavoritesHook")) new io.github.somilkhan.instaeclipse2.mods.misc.CommentGifFavoritesHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | CommentGifFavorites): ❌ Failed to hook");
                     }
 
                     // Comment photo zoom
@@ -1173,6 +1187,20 @@ public class Module {
                         ModuleLog.line("(Eclipse 2 | StoryTray): ❌ Failed to hook");
                     }
 
+                    // Download history (records saves; the page lives in the companion app)
+                    try {
+                        if (!skip("DownloadHistoryHook")) io.github.somilkhan.instaeclipse2.mods.media.DownloadHistoryHook.install();
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | DownloadHistory): ❌ Failed to hook");
+                    }
+
+                    // Story tray priority order
+                    try {
+                        if (!skipDexKit("StoryTrayOrderHook")) new io.github.somilkhan.instaeclipse2.mods.misc.StoryTrayOrderHook().install(dexKitBridge);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | StoryTrayOrder): ❌ Failed to hook");
+                    }
+
                     // Loop the playing story
                     try {
                         if (!skipDexKit("LoopStoryHook")) new io.github.somilkhan.instaeclipse2.mods.misc.LoopStoryHook().install(dexKitBridge);
@@ -1199,6 +1227,13 @@ public class Module {
                         if (!skipDexKit("ProfilePicDownloadHook")) ProfilePicDownloadHook.install(dexKitBridge, hostClassLoader);
                     } catch (Throwable ignored) {
                         ModuleLog.line("(Eclipse 2 | ProfileDownload): ❌ Failed to hook");
+                    }
+
+                    // Profile Picture Viewer (fullscreen, long-press)
+                    try {
+                        if (!skip("ProfilePictureViewerHook")) io.github.somilkhan.instaeclipse2.mods.media.ProfilePictureViewerHook.install();
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | ProfileViewer): ❌ Failed to hook");
                     }
 
                     // Network Interceptor (Eclipse2 interceptor expects the compat param type)

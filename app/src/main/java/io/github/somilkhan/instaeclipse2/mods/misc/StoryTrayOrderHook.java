@@ -20,6 +20,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.core.SafeReflect;
 import io.github.somilkhan.instaeclipse2.utils.core.StringTables;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 import io.github.somilkhan.instaeclipse2.utils.users.UserUtils;
@@ -72,18 +73,14 @@ public final class StoryTrayOrderHook {
     }
 
     // --- Settings wiring point -------------------------------------------------
-    // The settings task replaces this body with `return FeatureFlags.storyTrayOrder;` after
-    // adding the field. It is deliberately false until then: no shared file is edited here.
     /** Current value of the Story tray priority/order switch. */
     static boolean featureFlagValue() {
-        return false;
+        return FeatureFlags.storyTrayOrder;
     }
 
-    // The settings task replaces this body with
-    // `return FeatureFlags.storyTrayPriorityAccounts;` after adding the field.
     /** The user's priority list as stored (one account per line, a comma works too). */
     static String priorityAccountsValue() {
-        return "";
+        return FeatureFlags.storyTrayPriorityAccounts;
     }
 
     /** Whether the user turned Story tray order on. */

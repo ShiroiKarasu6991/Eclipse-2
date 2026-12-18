@@ -300,6 +300,11 @@
     <string name="ig_feat_comment_photo_zoom">Comment zoom</string>
     <string name="ig_feat_call_blocker">Call blocker</string>
     <string name="ig_feat_hdr_uploads">HDR uploads</string>
+    <string name="ig_feat_comment_gif_favorites">Comment GIF favorites</string>
+    <string name="ig_feat_story_tray_order">Story tray order</string>
+    <string name="ig_feat_profile_picture_viewer">Profile picture viewer</string>
+    <string name="ig_feat_notification_groups">Notification groups</string>
+    <string name="ig_feat_download_history">Download history</string>
     <string name="ig_chat_export_none">No messages loaded for this chat yet</string>
     <string name="ig_dialog_ghost_jump_first">Jump-to-First-Message Button in Chats</string>
     <string name="ig_jump_first_message">Jump to first message</string>
@@ -802,6 +807,13 @@ Stay on this screen until it finishes.</string>
     <string name="ig_dialog_misc_comment_photo_zoom">Zoom Comment Photos</string>
     <string name="ig_dialog_misc_call_blocker">Block Incoming Calls</string>
     <string name="ig_dialog_misc_hdr_uploads">Keep HDR on Uploads</string>
+    <string name="ig_dialog_misc_comment_gif_favorites">Favorite Comment GIFs</string>
+    <string name="ig_dialog_misc_story_tray_order">Story Tray Priority Order</string>
+    <string name="ig_dialog_misc_story_tray_priority_accounts">Priority Accounts</string>
+    <string name="ig_dialog_misc_profile_picture_viewer">Fullscreen Profile Pictures</string>
+    <string name="ig_dialog_misc_notification_groups">Group Notifications</string>
+    <string name="ig_dialog_misc_notification_groups_by_type">One Group per Notification Type</string>
+    <string name="ig_dialog_misc_download_history">Download History</string>
     <string name="ig_disable_search_history">Don\'t Save Searches</string>
     <string name="ig_hide_dm_suggestions">Hide suggested accounts in Messages</string>
     <string name="ig_hide_instants">Hide Instants</string>

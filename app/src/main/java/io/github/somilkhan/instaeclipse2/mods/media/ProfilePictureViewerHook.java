@@ -91,9 +91,9 @@ public final class ProfilePictureViewerHook {
 
     private ProfilePictureViewerHook() {}
 
-    /** The feature switch. Off until the batch wiring adds the setting and flips this. */
+    /** The feature switch. */
     static boolean featureFlagValue() {
-        return false;
+        return FeatureFlags.enableProfilePictureViewer;
     }
 
     // ── Install ───────────────────────────────────────────────────────────────

@@ -7,6 +7,8 @@ import java.util.Collections;
 import java.util.List;
 
 import io.github.somilkhan.instaeclipse2.utils.download.DownloadHistory;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
@@ -29,11 +31,19 @@ public final class DownloadHistoryHook {
     private DownloadHistoryHook() {
     }
 
+    /**
+     * Sweep entry: this hook has no Instagram method to hook, it only records saves. The step
+     * keeps the feature in health/registry like every other install and marks it installed
+     * when it is on.
+     */
+    public static void install() {
+        if (featureFlagValue()) FeatureStatusTracker.setHooked("DownloadHistory");
+    }
+
     // --- Settings wiring point -------------------------------------------------
     /** Current value of the Download History setting. */
     static boolean featureFlagValue() {
-        // Wiring point: read the Download History flag here once the setting exists.
-        return false;
+        return FeatureFlags.downloadHistory;
     }
 
     /** Whether the user turned Download History on. */
