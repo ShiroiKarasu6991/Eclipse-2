@@ -43,7 +43,6 @@ import io.github.somilkhan.instaeclipse2.mods.ghost.GhostDMMarkAsReadHook;
 import io.github.somilkhan.instaeclipse2.mods.ghost.GhostDMSeenHook;
 import io.github.somilkhan.instaeclipse2.mods.ghost.GhostEphemeralKeepHook;
 import io.github.somilkhan.instaeclipse2.mods.ghost.GhostPermanentViewHook;
-import io.github.somilkhan.instaeclipse2.mods.ghost.ViewOnceBadgeHook;
 import io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook;
 import io.github.somilkhan.instaeclipse2.mods.ghost.GhostScreenshotDetectionHook;
 import io.github.somilkhan.instaeclipse2.mods.ghost.GhostStorySeenHook;
@@ -1110,13 +1109,6 @@ public class Module {
                         if (!skipDexKit("GhostPermanentViewHook")) new GhostPermanentViewHook().install(dexKitBridge, lpparam.classLoader);
                     } catch (Throwable ignored) {
                         ModuleLog.line("(Eclipse 2 | ViewOnceMedia): ❌ Failed to hook");
-                    }
-
-                    // Restore IG's native view-once/twice corner icon when Permanent View is on
-                    try {
-                        if (!skipDexKit("ViewOnceBadgeHook")) new ViewOnceBadgeHook().install(dexKitBridge, lpparam.classLoader);
-                    } catch (Throwable ignored) {
-                        ModuleLog.line("(Eclipse 2 | VOBadge): ❌ Failed to hook");
                     }
 
                     // Locked saved collections (#219)

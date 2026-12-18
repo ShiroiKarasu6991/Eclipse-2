@@ -338,8 +338,12 @@ features:
     file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ghost/GhostPermanentViewHook.java
     in_verify_inventory: true
     target_457: UNKNOWN
-  - class: ViewOnceBadgeHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ghost/ViewOnceBadgeHook.java
+  - class: GhostViewOnceHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ghost/GhostViewOnceHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  - class: IGNetworkInterceptor
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/network/IGNetworkInterceptor.java
     in_verify_inventory: true
     target_457: UNKNOWN
   api102_status:
@@ -349,7 +353,7 @@ features:
     457.0.0.55.73:
       offline_hook_verify:
         GhostPermanentViewHook: OK
-        ViewOnceBadgeHook: OK
+        GhostViewOnceHook: OK
       offline_feature_state: HOOKED
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
       device: NOT RUN (no device)
