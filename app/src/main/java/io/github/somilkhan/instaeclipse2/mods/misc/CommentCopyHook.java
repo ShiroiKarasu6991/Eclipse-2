@@ -110,6 +110,7 @@ public class CommentCopyHook {
 
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
         io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.trackCommentSheet(bridge, classLoader);
+        io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.trackGiphyAccessors(bridge, classLoader);
         // Track current Activity for showing dialogs
         try {
             XposedHelpers.findAndHookMethod(Activity.class, "onResume", new XC_MethodHook() {
@@ -489,6 +490,12 @@ public class CommentCopyHook {
                 // #242: image / GIF comments get a Download button (GIF-only comments have no text).
                 // The copy-comment switch gates the text actions, not the media download.
                 java.util.List<String> media = io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.urls(ctx, comment);
+                if (media.isEmpty()) {
+                    // A GIF comment keeps its Giphy info in the schema, not on the resolved
+                    // comment: take the object IG itself just asked for while binding the row.
+                    media = io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.recentGifUrls();
+                    if (!media.isEmpty()) ModuleLog.line("(Eclipse 2 | CopyComment): gif media from accessor cache=" + media.size());
+                }
                 boolean copy = FeatureFlags.enableCopyComment;
                 if (!CommentPopupPolicy.shouldShow(copy, text, media)) return;
 

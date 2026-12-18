@@ -3,6 +3,15 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 
+import org.luckypray.dexkit.DexKitBridge;
+import org.luckypray.dexkit.query.FindMethod;
+import org.luckypray.dexkit.query.matchers.MethodMatcher;
+import org.luckypray.dexkit.result.MethodData;
+
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
+
 import android.content.Context;
 
 import java.lang.reflect.Field;
@@ -242,6 +251,66 @@ public final class CommentMedia {
             else if (rt == Integer.class || rt == int.class) numbers++;
         }
         return strings >= 3 && numbers >= 1;
+    }
+
+    // --- GIF accessor capture ------------------------------------------------
+    // IG itself asks the comment schema for its Giphy info while it renders a GIF
+    // comment row. Hooking every no-arg accessor that returns the info interface gives
+    // us the object the comment model keeps, without knowing any obfuscated name.
+
+    private static final int RECENT_GIF_MAX = 8;
+    private static final long RECENT_GIF_TTL_MS = 5L * 60 * 1000;
+    private static final java.util.ArrayDeque<Object[]> RECENT_GIF = new java.util.ArrayDeque<>();
+
+    private static void rememberGifInfo(Object info) {
+        if (info == null) return;
+        synchronized (RECENT_GIF) {
+            RECENT_GIF.addFirst(new Object[]{info, System.currentTimeMillis()});
+            while (RECENT_GIF.size() > RECENT_GIF_MAX) RECENT_GIF.removeLast();
+        }
+    }
+
+    /** GIF URLs of the most recently bound comment GIF; the menu opens right after the row renders. */
+    public static List<String> recentGifUrls() {
+        Object info = null;
+        long now = System.currentTimeMillis();
+        synchronized (RECENT_GIF) {
+            for (Object[] e : RECENT_GIF) {
+                if (now - (long) e[1] <= RECENT_GIF_TTL_MS) { info = e[0]; break; }
+            }
+        }
+        return gifInfoUrls(info);
+    }
+
+    /**
+     * Hooks every no-arg accessor returning {@code CommentGiphyMediaInfoIntf} so a GIF that
+     * Instagram resolved for rendering can be downloaded from the comment menu.
+     */
+    public static void trackGiphyAccessors(DexKitBridge bridge, ClassLoader classLoader) {
+        try {
+            List<MethodData> accessors = DexKitQueryCache.findMethod(bridge, FindMethod.create()
+                    .matcher(MethodMatcher.create()
+                            .returnType("com.instagram.api.schemas.CommentGiphyMediaInfoIntf")
+                            .paramCount(0)));
+            int hooked = 0;
+            for (MethodData md : accessors) {
+                try {
+                    Method m = md.getMethodInstance(classLoader);
+                    XposedBridge.hookMethod(m, new XC_MethodHook() {
+                        @Override protected void afterHookedMethod(MethodHookParam p) {
+                            JitGuard.tick(p.method);
+                            rememberGifInfo(p.getResult());
+                        }
+                    });
+                    hooked++;
+                } catch (Throwable ignored) {
+                }
+            }
+            ModuleLog.line("(Eclipse2|CommentMedia) GIF accessors: " + accessors.size()
+                    + " found, " + hooked + " hooked");
+        } catch (Throwable t) {
+            ModuleLog.line("(Eclipse2|CommentMedia) GIF accessor discovery: " + t);
+        }
     }
 
     /**

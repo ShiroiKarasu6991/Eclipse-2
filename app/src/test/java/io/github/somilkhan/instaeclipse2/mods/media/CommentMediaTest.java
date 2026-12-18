@@ -198,4 +198,5 @@ public class CommentMediaTest {
         assertFalse(CommentMedia.isGifInfoModel(FakeRendition.class));
         assertFalse(CommentMedia.isGifInfoModel(FakeUser.class));
     }
+
 }
